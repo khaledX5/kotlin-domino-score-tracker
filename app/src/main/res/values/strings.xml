@@ -143,6 +143,13 @@
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="theme_system_emoji" translatable="false">📱</string>
+    <string name="theme_light_emoji" translatable="false">☀️</string>
+    <string name="theme_dark_emoji" translatable="false">🌙</string>
     <string name="settings_music">Music</string>
     <string name="settings_gameplay_music">Laugh button</string>
     <string name="settings_gameplay_music_hint">Shows 😂 in the game; each tap plays a laugh once</string>

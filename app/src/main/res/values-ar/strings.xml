@@ -158,6 +158,10 @@
     <string name="settings_title">الإعدادات</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_language_system">لغة الموبايل</string>
+    <string name="settings_theme">الشكل</string>
+    <string name="settings_theme_system">زي الموبايل</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">غامق</string>
     <string name="settings_music">الصوت</string>
     <string name="settings_gameplay_music">زرار الضحكة</string>
     <string name="settings_gameplay_music_hint">بيظهر 😂 في الدور، وكل ضغطة بتشغّل ضحكة مرة واحدة</string>

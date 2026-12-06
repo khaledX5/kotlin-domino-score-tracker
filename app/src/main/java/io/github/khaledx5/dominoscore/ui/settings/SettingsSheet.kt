@@ -43,6 +43,7 @@ fun SettingsSheet(
 ) {
     val language by viewModel.language.collectAsStateWithLifecycle()
     val music by viewModel.music.collectAsStateWithLifecycle()
+    val theme by viewModel.theme.collectAsStateWithLifecycle()
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier
@@ -57,6 +58,7 @@ fun SettingsSheet(
                 fontWeight = FontWeight.SemiBold,
             )
             LanguageOptions(selected = language, onSelect = viewModel::selectLanguage)
+            ThemeOptions(selected = theme, onSelect = viewModel::selectTheme)
             MusicOptions(
                 settings = music,
                 onGameplayMusicChange = viewModel::setGameplayMusicEnabled,

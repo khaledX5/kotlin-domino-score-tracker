@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel @Inject constructor(
     private val languageSettings: LanguageSettings,
     private val musicSettingsStore: MusicSettingsStore,
+    private val themeSettingsStore: ThemeSettingsStore,
 ) : ViewModel() {
 
     private val _language = MutableStateFlow(languageSettings.current())
@@ -24,6 +25,13 @@ class SettingsViewModel @Inject constructor(
 
     val music: StateFlow<MusicSettings> = musicSettingsStore.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MusicSettings())
+
+    val theme: StateFlow<ThemeMode> = themeSettingsStore.mode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ThemeMode.SYSTEM)
+
+    fun selectTheme(mode: ThemeMode) {
+        viewModelScope.launch { themeSettingsStore.setMode(mode) }
+    }
 
     fun selectLanguage(language: AppLanguage) {
         if (language == _language.value) return
