@@ -1,5 +1,6 @@
 package io.github.khaledx5.dominoscore.ui.summary
 
+import android.app.Activity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,10 +12,14 @@ import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.testing.FakeGameRepository
 import io.github.khaledx5.dominoscore.domain.testing.FakePlayerMessageRepository
 import io.github.khaledx5.dominoscore.domain.usecase.ConfirmWinnerUseCase
+import io.github.khaledx5.dominoscore.domain.usecase.CountCompletedGamesUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.GetGameUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.ObservePlayerMessagesUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.review.ReviewPolicy
+import io.github.khaledx5.dominoscore.review.ReviewPrompt
+import io.github.khaledx5.dominoscore.review.ReviewPromptStore
 import io.github.khaledx5.dominoscore.share.CardTitle
 import io.github.khaledx5.dominoscore.share.ResultCard
 import io.github.khaledx5.dominoscore.share.ResultImageExporter
@@ -23,14 +28,17 @@ import io.github.khaledx5.dominoscore.testing.testClock
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
 import java.io.File
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,7 +60,19 @@ class SummaryViewModelTest {
         ObservePlayerMessagesUseCase(messages) { MessageLibrary.EMPTY },
         StartGameUseCase(games, testClock),
         exporter,
+        ReviewPrompt(reviewStore, CountCompletedGamesUseCase(games), { launchedReviews++ }, testClock),
     )
+
+    private val reviewStore = object : ReviewPromptStore {
+        var lastAsked: Instant? = null
+
+        override suspend fun lastAskedAt(): Instant? = lastAsked
+
+        override suspend fun markAsked(at: Instant) {
+            lastAsked = at
+        }
+    }
+    private var launchedReviews = 0
 
     private val exported = mutableListOf<ResultCard>()
     private var exportFails = false
@@ -79,6 +99,36 @@ class SummaryViewModelTest {
         assertEquals("Omar", ready.winner.name)
         assertEquals(70, ready.winner.score)
         assertEquals(listOf("Omar", "Mona"), ready.standings.map { it.name })
+    }
+
+    @Test
+    fun theFirstFinishedGameDoesNotAskForAReview() = runTest {
+        val ready = viewModel(finishedGame()).uiState.value as SummaryUiState.Ready
+
+        assertFalse(ready.askReview)
+    }
+
+    @Test
+    fun theSecondFinishedGameAsksForAReviewOnce() = runTest {
+        finishedGame()
+        val viewModel = viewModel(finishedGame())
+        assertTrue((viewModel.uiState.value as SummaryUiState.Ready).askReview)
+        val activity = Robolectric.buildActivity(Activity::class.java).get()
+
+        viewModel.askForReview(activity)
+        viewModel.askForReview(activity)
+
+        assertEquals(1, launchedReviews)
+        assertEquals(testClock.instant(), reviewStore.lastAsked)
+        assertFalse((viewModel.uiState.value as SummaryUiState.Ready).askReview)
+    }
+
+    @Test
+    fun noReviewIsAskedWithinThirtyDaysOfTheLastOne() = runTest {
+        reviewStore.lastAsked = testClock.instant().minus(ReviewPolicy.INTERVAL).plusSeconds(1)
+        finishedGame()
+
+        assertFalse((viewModel(finishedGame()).uiState.value as SummaryUiState.Ready).askReview)
     }
 
     @Test

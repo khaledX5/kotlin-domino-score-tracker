@@ -1,6 +1,7 @@
 package io.github.khaledx5.dominoscore.ui.summary
 
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -65,6 +66,7 @@ import io.github.khaledx5.dominoscore.ui.theme.Spacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.delay
 
 @Composable
 fun SummaryScreen(
@@ -91,6 +93,15 @@ fun SummaryScreen(
         if (current is SummaryUiState.Ready && current.shareFailed) {
             Toast.makeText(context, failedMessage, Toast.LENGTH_SHORT).show()
             viewModel.onShareHandled()
+        }
+    }
+    // After the celebration has had its moment, not over the confetti.
+    val activity = LocalActivity.current
+    val askReview = (state as? SummaryUiState.Ready)?.askReview == true
+    LaunchedEffect(askReview, activity) {
+        if (askReview && activity != null) {
+            delay(REVIEW_DELAY_MS)
+            viewModel.askForReview(activity)
         }
     }
     when (val current = state) {
@@ -327,3 +338,6 @@ private fun SummaryPreview() {
         )
     }
 }
+
+/** How long the winner screen celebrates before the review dialog may open. */
+private const val REVIEW_DELAY_MS = 2_500L

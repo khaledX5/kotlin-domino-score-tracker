@@ -1,5 +1,6 @@
 package io.github.khaledx5.dominoscore.ui.summary
 
+import android.app.Activity
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,7 @@ import io.github.khaledx5.dominoscore.domain.model.Outcome
 import io.github.khaledx5.dominoscore.domain.usecase.GetGameUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.ObservePlayerMessagesUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.review.ReviewPrompt
 import io.github.khaledx5.dominoscore.share.ResultCard
 import io.github.khaledx5.dominoscore.share.ResultImageExporter
 import io.github.khaledx5.dominoscore.ui.components.StandingUi
@@ -48,6 +50,8 @@ sealed interface SummaryUiState {
         val isSharing: Boolean = false,
         val pendingShare: File? = null,
         val shareFailed: Boolean = false,
+        /** The moment to ask for a Google Play review has come: the screen opens the dialog once. */
+        val askReview: Boolean = false,
     ) : SummaryUiState
 }
 
@@ -59,6 +63,7 @@ class SummaryViewModel @Inject constructor(
     private val observeMessages: ObservePlayerMessagesUseCase,
     private val startGame: StartGameUseCase,
     private val exporter: ResultImageExporter,
+    private val reviewPrompt: ReviewPrompt,
 ) : ViewModel() {
 
     private val gameId = GameId(checkNotNull(savedStateHandle.get<Long>(GAME_ID_ARG)) { "The route has a game id" })
@@ -67,7 +72,19 @@ class SummaryViewModel @Inject constructor(
     val uiState: StateFlow<SummaryUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { _uiState.value = load() }
+        viewModelScope.launch {
+            val loaded = load()
+            _uiState.value = loaded
+            if (loaded is SummaryUiState.Ready && reviewPrompt.isDue()) updateReady { it.copy(askReview = true) }
+        }
+    }
+
+    /** Asks once: the flag clears first, so a recomposition or a second call never opens a second dialog. */
+    suspend fun askForReview(activity: Activity) {
+        val ready = _uiState.value as? SummaryUiState.Ready ?: return
+        if (!ready.askReview) return
+        updateReady { it.copy(askReview = false) }
+        reviewPrompt.ask(activity)
     }
 
     private suspend fun load(): SummaryUiState {
