@@ -100,10 +100,11 @@ class GameFlowTest {
         }
     }
 
-    /** Opens the Add sheet of the player in [seat] and taps the quick amount [amount]. */
+    /** Opens the Add sheet of the player in [seat], taps the quick amount [amount] and confirms it. */
     private fun add(seat: Int, amount: Int) {
         composeRule.onAllNodesWithText("Add")[seat].performScrollTo().performClick()
         composeRule.onNodeWithText("+$amount").performClick()
+        composeRule.onNodeWithText("Confirm").performClick()
         composeRule.waitForIdle()
     }
 

@@ -144,21 +144,33 @@ class GameViewModel @Inject constructor(
         entry?.copy(amountText = text.filter(Char::isDigit).take(MAX_AMOUNT_DIGITS), error = null)
     }
 
-    /** Saves the typed amount. */
+    /** Checks the typed amount and asks the table to confirm it; a wrong amount stays in the sheet. */
     fun submitAmount() {
         val entry = scoreEntry.value ?: return
         val amount = entry.amountText.toIntOrNull()
-        if (amount == null) {
-            scoreEntry.value = entry.copy(error = ScoreEntryError.NOT_A_NUMBER)
-            return
+        val error = when {
+            amount == null -> ScoreEntryError.NOT_A_NUMBER
+            amount < ScoreAmount.ALLOWED.first -> ScoreEntryError.TOO_LOW
+            amount > ScoreAmount.ALLOWED.last -> ScoreEntryError.TOO_HIGH
+            else -> null
         }
-        save(entry, amount)
+        scoreEntry.value = if (error == null) entry.copy(pendingAmount = amount) else entry.copy(error = error)
     }
 
-    /** Saves one of the quick amounts straight away. */
-    fun submitQuickAmount(amount: Int) {
-        scoreEntry.value?.let { save(it, amount) }
+    /** One of the quick amounts: asks the table to confirm it before anything is saved. */
+    fun submitQuickAmount(amount: Int) = scoreEntry.update { it?.copy(pendingAmount = amount, error = null) }
+
+    /** Saves the amount the table confirmed. The confirmation closes at once, so a double tap cannot save twice. */
+    fun confirmScore() {
+        val entry = scoreEntry.value ?: return
+        val amount = entry.pendingAmount ?: return
+        val back = entry.copy(pendingAmount = null)
+        scoreEntry.value = back
+        save(back, amount)
     }
+
+    /** Back to the amounts: nothing was saved. */
+    fun cancelScore() = scoreEntry.update { it?.copy(pendingAmount = null) }
 
     fun openTargetEdit(currentTarget: Int) {
         targetEdit.value = TargetEditUi(currentTarget = currentTarget, text = currentTarget.toString())

@@ -142,6 +142,7 @@ class GameViewModelTest {
             expectMostRecentItem()
             viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.PENALTY)
             viewModel.submitQuickAmount(10)
+            viewModel.confirmScore()
 
             assertEquals(GameSoundEvent.LARGE_PENALTY, expectMostRecentItem().reaction())
             assertEquals(MusicTrack.EVENT_LARGE_PENALTY, recordingAudio.started.last())
@@ -163,6 +164,7 @@ class GameViewModelTest {
             expectMostRecentItem()
             viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.PENALTY)
             viewModel.submitQuickAmount(10)
+            viewModel.confirmScore()
 
             assertEquals(GameSoundEvent.LARGE_PENALTY, expectMostRecentItem().reaction())
             assertEquals(false, MusicTrack.EVENT_LARGE_PENALTY in recordingAudio.started)
@@ -172,7 +174,7 @@ class GameViewModelTest {
     private fun GameUiState.scores() = (this as GameUiState.Playing).game.players.map { it.score }
 
     @Test
-    fun aQuickAmountIsSavedAtOnceAndClosesTheSheet() = runTest {
+    fun aQuickAmountWaitsForConfirmationThenSavesAndClosesTheSheet() = runTest {
         startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
         val omar = games.activeGame().players.first()
         val viewModel = viewModel()
@@ -183,10 +185,51 @@ class GameViewModelTest {
             assertEquals("Omar", awaitItem().entry()?.playerName)
 
             viewModel.submitQuickAmount(15)
+            assertEquals(15, expectMostRecentItem().entry()?.pendingAmount)
+            assertEquals(0, games.operations.size)
+
+            viewModel.confirmScore()
 
             val after = expectMostRecentItem()
             assertEquals(null, after.entry())
             assertEquals(listOf(15, 0), after.scores())
+        }
+    }
+
+    @Test
+    fun cancellingTheConfirmationSavesNothingAndKeepsTheSheetOpen() = runTest {
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+        val omar = games.activeGame().players.first()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.PENALTY)
+            viewModel.submitQuickAmount(5)
+            viewModel.cancelScore()
+
+            val entry = expectMostRecentItem().entry()
+            assertEquals("Omar", entry?.playerName)
+            assertEquals(null, entry?.pendingAmount)
+            assertEquals(0, games.operations.size)
+        }
+    }
+
+    @Test
+    fun aDoubleTapOnConfirmSavesOnce() = runTest {
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+        val omar = games.activeGame().players.first()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.ADD)
+            viewModel.submitQuickAmount(4)
+            viewModel.confirmScore()
+            viewModel.confirmScore()
+
+            assertEquals(listOf(4, 0), expectMostRecentItem().scores())
+            assertEquals(1, games.operations.size)
         }
     }
 
@@ -201,6 +244,7 @@ class GameViewModelTest {
             viewModel.openScoreEntry(mona.id.value, mona.name.value, ScoreOperationType.PENALTY)
             viewModel.updateAmount("3a0")
             viewModel.submitAmount()
+            viewModel.confirmScore()
 
             assertEquals(listOf(0, -30), expectMostRecentItem().scores())
         }
@@ -221,7 +265,9 @@ class GameViewModelTest {
 
             viewModel.updateAmount("0")
             viewModel.submitAmount()
-            assertEquals(ScoreEntryError.TOO_LOW, expectMostRecentItem().entry()?.error)
+            val tooLow = expectMostRecentItem().entry()
+            assertEquals(ScoreEntryError.TOO_LOW, tooLow?.error)
+            assertEquals(null, tooLow?.pendingAmount)
             assertEquals(0, games.operations.size)
         }
     }
@@ -367,6 +413,7 @@ class GameViewModelTest {
             val omar = games.activeGame().players.first()
             viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.ADD)
             viewModel.submitQuickAmount(10)
+            viewModel.confirmScore()
 
             assertEquals(
                 listOf(MessageCategory.FIRST_TIME_KING, MessageCategory.FIRST_TIME_KOOZ),

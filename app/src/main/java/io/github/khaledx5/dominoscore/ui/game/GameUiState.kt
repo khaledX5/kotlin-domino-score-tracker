@@ -76,6 +76,8 @@ data class ScoreEntryUi(
     val type: ScoreOperationType,
     val amountText: String = "",
     val error: ScoreEntryError? = null,
+    /** The amount waiting for the table to confirm. Nothing is saved while it is set. */
+    val pendingAmount: Int? = null,
 ) {
     companion object {
         /** One tap for every amount from 1 to 10; anything else is typed. The same for add and penalty. */

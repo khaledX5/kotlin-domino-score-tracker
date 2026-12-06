@@ -151,6 +151,16 @@ fun GameScreen(
                     onSubmit = viewModel::submitAmount,
                     onDismiss = viewModel::dismissScoreEntry,
                 )
+                entry.pendingAmount?.let { amount ->
+                    ScoreConfirmDialog(
+                        playerName = entry.playerName,
+                        type = entry.type,
+                        amount = amount,
+                        currentScore = current.game.players.firstOrNull { it.playerId == entry.playerId }?.score,
+                        onConfirm = viewModel::confirmScore,
+                        onCancel = viewModel::cancelScore,
+                    )
+                }
             }
         }
     }
