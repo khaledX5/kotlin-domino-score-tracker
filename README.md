@@ -55,6 +55,7 @@ So this is a small product for a real table, and also the place where I hold And
 | To hear the big moments | A short sound, once, when a second player qualifies, the top two enter the last 10 points, the last player finally scores, players tie above 25, or a penalty is above 4. One switch in the settings turns them all on or off, and a short line shows on screen either way. |
 | To send the result to the group | A share image with the winner, the final ranking, KING and KOOZ, in the app language. |
 | Arabic | The whole app in English and Arabic, right-to-left included, with Inter and Cairo fonts bundled. |
+| To thank the people behind it | A quiet "Special thanks" link under New game opens the names of the people who shared ideas and helped bring the app to Google Play. The list is one bundled file, `credits.json`, so it changes without touching code. |
 
 No ads, no account, no internet permission. Nothing leaves the phone unless you share it.
 
@@ -257,7 +258,7 @@ The sound detector is a pure function over that transition, so every rule is a p
 | --- | --- | --- | --- |
 | `:domain` | 211 | Plain JVM, in-memory fakes | Score math and overflow, ranking with ties, KING and KOOZ, qualification after target changes, winner selection, every trash talk event and its priority, every game sound event and its priority, message picking without repeats, statistics and leaderboard order |
 | `:data` | 26 | Room on Robolectric (real SQLite) | Transactions roll back on failure, the score log and moves, profiles by name, frozen standings, both migrations |
-| `:app` | 194 | ViewModels and Compose UI on Robolectric | Every screen's state, full setup and game flows driven through the UI, the share image file, sound priority and cooldown, Arabic strings and plural forms |
+| `:app` | 210 | ViewModels and Compose UI on Robolectric | Every screen's state, full setup and game flows driven through the UI, the share image file, sound priority and cooldown, the credits file and its fallbacks, Arabic strings and plural forms |
 
 Some things I wanted proven, not assumed:
 
@@ -289,8 +290,8 @@ The domain tests use `FakeGameRepository`, an in-memory implementation of the sa
 │       └── Room*Repository.kt
 ├── app/
 │   └── src/main/
-│       ├── java/.../          ui/ (screens + ViewModels), navigation/, audio/, share/, messages/, di/
-│       ├── assets/            ranking_messages.json, font licenses
+│       ├── java/.../          ui/ (screens + ViewModels), navigation/, audio/, share/, messages/, credits/, di/
+│       ├── assets/            ranking_messages.json, credits.json, font licenses
 │       └── res/               values/ (English), values-ar/ (Arabic), fonts, sounds
 ├── docs/screenshots/
 └── .github/workflows/ci.yml   Format, lint, tests, debug and shrunk release builds
