@@ -1,12 +1,17 @@
 package io.github.khaledx5.dominoscore.ui
 
 import android.content.Context
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import io.github.khaledx5.dominoscore.R
+import io.github.khaledx5.dominoscore.credits.Contributor
+import io.github.khaledx5.dominoscore.ui.credits.CreditsContent
+import io.github.khaledx5.dominoscore.ui.credits.CreditsUiState
 import io.github.khaledx5.dominoscore.ui.history.HistoryContent
 import io.github.khaledx5.dominoscore.ui.history.HistoryContentState
 import io.github.khaledx5.dominoscore.ui.history.HistoryUiState
@@ -65,6 +70,30 @@ class ArabicLocaleTest {
         composeRule.onNodeWithText("السجل").assertIsDisplayed()
         composeRule.onNodeWithText("الإحصائيات").assertIsDisplayed()
         composeRule.onNodeWithText("لاعبين").assertIsDisplayed()
+    }
+
+    @Test
+    fun specialThanksShowsArabicNamesRightToLeft() {
+        var direction: LayoutDirection? = null
+        composeRule.setContent {
+            DominoTheme {
+                direction = LocalLayoutDirection.current
+                CreditsContent(
+                    state = CreditsUiState.Ready(
+                        listOf(Contributor("Omar", "عمر", roleEn = "Ideas", roleAr = "أفكار"), Contributor("Mona")),
+                    ),
+                    onBack = {},
+                )
+            }
+        }
+
+        assertEquals(LayoutDirection.Rtl, direction)
+        composeRule.onNodeWithText("شكر خاص").assertIsDisplayed()
+        composeRule.onNodeWithText("عمر").assertIsDisplayed()
+        composeRule.onNodeWithText("أفكار").assertIsDisplayed()
+        // No Arabic name in the file: the English one is shown instead of a blank card.
+        composeRule.onNodeWithText("Mona").assertIsDisplayed()
+        composeRule.onNodeWithText("وكل الـ testers اللي لعبوا معانا 💚").assertIsDisplayed()
     }
 
     @Test

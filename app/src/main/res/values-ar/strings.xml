@@ -207,4 +207,7 @@
         <item quantity="other">استخدم %1$d حرف أو أقل</item>
     </plurals>
     <string name="error_name_duplicate">فيه لاعب تاني بنفس الاسم</string>
+    <string name="credits_title">شكر خاص</string>
+    <string name="credits_intro">شكراً للناس اللي شاركوا بأفكار وساعدوا إن التطبيق ينزل على Google Play.</string>
+    <string name="credits_closing">وكل الـ testers اللي لعبوا معانا 💚</string>
 </resources>
