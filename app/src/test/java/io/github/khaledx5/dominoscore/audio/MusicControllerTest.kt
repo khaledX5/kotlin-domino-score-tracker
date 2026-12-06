@@ -36,6 +36,13 @@ class MusicControllerTest {
     }
 
     @Test
+    fun theCricketsButtonPlaysTheCricketsOnce() {
+        controller.playGameplayMusic(MusicTrack.CRICKETS)
+
+        assertEquals(listOf(MusicTrack.CRICKETS), audio.started)
+    }
+
+    @Test
     fun disabledGameplayMusicIgnoresTheButton() = runTest {
         store.setGameplayEnabled(false)
 

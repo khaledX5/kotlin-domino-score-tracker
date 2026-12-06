@@ -309,4 +309,24 @@ class GameAudioManagerTest {
     fun onlyEventTracksCanBePlayedAsEvents() {
         assertThrows(IllegalArgumentException::class.java) { audio.playEventSound(MusicTrack.WINNER) }
     }
+
+    @Test
+    fun theCricketsCutOffTheLaughAndPlayOnceLikeIt() {
+        audio.playGameplayMusic()
+        val laugh = gameplay()
+
+        audio.playGameplayMusic(MusicTrack.CRICKETS)
+        val crickets = created.last { it.track == MusicTrack.CRICKETS }
+
+        assertTrue(laugh.released)
+        assertTrue(crickets.playing)
+        assertEquals(PLAYING, audio.gameplayState.value)
+        crickets.onCompletion()
+        assertEquals(STOPPED, audio.gameplayState.value)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun theWinnerTuneIsNotATapSound() {
+        audio.playGameplayMusic(MusicTrack.WINNER)
+    }
 }

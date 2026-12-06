@@ -52,9 +52,9 @@ class MusicController @Inject constructor(
         }
     }
 
-    /** The music button, like a doorbell: every tap plays the tune once from the start. */
-    fun playGameplayMusic() {
-        if (settings.value.gameplayEnabled) audio.playGameplayMusic()
+    /** The 😂 and 🦗 buttons, like a doorbell: every tap plays its sound once from the start. */
+    fun playGameplayMusic(track: MusicTrack = MusicTrack.GAMEPLAY) {
+        if (settings.value.gameplayEnabled) audio.playGameplayMusic(track)
     }
 
     /** The app left the screen: music must not keep playing in the background. */

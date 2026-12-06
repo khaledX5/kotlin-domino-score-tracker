@@ -88,6 +88,34 @@ class GameContentTest {
         }
 
         composeRule.onNodeWithContentDescription("Laugh").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Crickets").assertDoesNotExist()
+    }
+
+    @Test
+    fun theCricketsButtonSitsNextToTheLaughAndPlaysOnEveryTap() {
+        var crickets = 0
+        var laughs = 0
+        composeRule.setContent {
+            DominoTheme {
+                GameContent(
+                    game = game,
+                    music = MusicButtonUi(visible = true),
+                    onBack = {},
+                    onPlayMusic = { laughs++ },
+                    onAdd = {},
+                    onPenalty = {},
+                    onEditTarget = {},
+                    onPrimaryAction = {},
+                    onPlayCrickets = { crickets++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Crickets").performClick()
+        composeRule.onNodeWithContentDescription("Crickets").performClick()
+
+        assertEquals(2, crickets)
+        assertEquals(0, laughs)
     }
 
     @Test

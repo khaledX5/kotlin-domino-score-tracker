@@ -4,12 +4,14 @@ import androidx.annotation.RawRes
 import io.github.khaledx5.dominoscore.R
 
 /**
- * The sounds the app plays. Each plays once per request. GAMEPLAY is the laugh of the 😂 button;
+ * The sounds the app plays. Each plays once per request. GAMEPLAY is the laugh of the 😂 button and
+ * CRICKETS the awkward silence of the 🦗 button;
  * the event sounds belong to moments of the game (the final stretch one also marks a second
  * qualified player).
  */
 enum class MusicTrack(@param:RawRes val resId: Int, val isEventSound: Boolean = false) {
     GAMEPLAY(R.raw.laugh_sound),
+    CRICKETS(R.raw.cricket_sound),
     WINNER(R.raw.winner_music),
     EVENT_LARGE_PENALTY(R.raw.sfx_large_penalty, isEventSound = true),
     EVENT_EQUAL_SCORES(R.raw.sfx_equal_scores, isEventSound = true),

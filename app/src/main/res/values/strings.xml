@@ -22,6 +22,8 @@
     </plurals>
     <string name="game_laugh">Laugh</string>
     <string name="game_laugh_emoji" translatable="false">😂</string>
+    <string name="game_crickets">Crickets</string>
+    <string name="game_crickets_emoji" translatable="false">🦗</string>
     <string name="game_live_ranking">Live ranking</string>
     <plurals name="game_qualified_title">
         <item quantity="one">%1$s reached the target</item>

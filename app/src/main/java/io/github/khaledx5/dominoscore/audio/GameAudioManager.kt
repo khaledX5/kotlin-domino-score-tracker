@@ -36,10 +36,14 @@ class GameAudioManager @Inject constructor(
     private var lastEventStartedAt: Long? = null
     private var volume = FULL_VOLUME
 
-    /** Plays the gameplay tune once from the start. It is a tap, so it cuts off whatever is playing. */
-    fun playGameplayMusic() {
+    /**
+     * Plays a tap sound (the laugh, or the crickets) once from the start. It is a tap, so it cuts off
+     * whatever is playing, including the other tap sound.
+     */
+    fun playGameplayMusic(track: MusicTrack = MusicTrack.GAMEPLAY) {
+        require(track in TAP_SOUNDS) { "$track is not a tap sound" }
         stopAllMusic()
-        val player = start(MusicTrack.GAMEPLAY, onCompletion = ::stopGameplayMusic) ?: return
+        val player = start(track, onCompletion = ::stopGameplayMusic) ?: return
         gameplayPlayer = player
         _gameplayState.value = GameplayMusicState.PLAYING
     }
@@ -134,5 +138,6 @@ class GameAudioManager @Inject constructor(
         private const val SILENT = 0f
         private const val FULL_VOLUME = 1f
         private const val DUCK_FACTOR = 0.2f
+        private val TAP_SOUNDS = setOf(MusicTrack.GAMEPLAY, MusicTrack.CRICKETS)
     }
 }

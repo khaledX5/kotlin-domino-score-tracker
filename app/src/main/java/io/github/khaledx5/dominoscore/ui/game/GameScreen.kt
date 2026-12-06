@@ -108,6 +108,7 @@ fun GameScreen(
                 music = current.music,
                 onBack = onBack,
                 onPlayMusic = viewModel::playMusic,
+                onPlayCrickets = viewModel::playCrickets,
                 onAdd = { viewModel.openScoreEntry(it.playerId, it.name, ScoreOperationType.ADD) },
                 onPenalty = { viewModel.openScoreEntry(it.playerId, it.name, ScoreOperationType.PENALTY) },
                 onEditTarget = { viewModel.openTargetEdit(current.game.target) },
@@ -183,6 +184,7 @@ fun GameContent(
     changePlayersEnabled: Boolean = false,
     onToggleChangePlayers: () -> Unit = {},
     reaction: GameSoundEvent? = null,
+    onPlayCrickets: () -> Unit = {},
 ) {
     KeepScreenOn()
     val haptics = LocalHapticFeedback.current
@@ -208,7 +210,20 @@ fun GameContent(
                     }
                 },
                 actions = {
-                    if (music.visible) LaughButton(onClick = onPlayMusic)
+                    if (music.visible) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            SoundButton(
+                                emoji = stringResource(R.string.game_crickets_emoji),
+                                description = stringResource(R.string.game_crickets),
+                                onClick = onPlayCrickets,
+                            )
+                            SoundButton(
+                                emoji = stringResource(R.string.game_laugh_emoji),
+                                description = stringResource(R.string.game_laugh),
+                                onClick = onPlayMusic,
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -378,14 +393,13 @@ private fun TargetChip(target: Int, onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 /**
- * The 😂 button: every tap plays a laugh once, like a doorbell. It never stays pressed, there is
- * nothing to switch off. The emoji is the icon, so it reads as "laugh" in every language.
+ * The 😂 laugh and 🦗 crickets buttons: every tap plays the sound once, like a doorbell. They never
+ * stay pressed, there is nothing to switch off. The emoji is the icon, so it reads in every language.
  */
 @Composable
-private fun LaughButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.game_laugh)
+private fun SoundButton(emoji: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedIconButton(onClick = onClick, modifier = modifier.semantics { contentDescription = description }) {
-        Text(text = stringResource(R.string.game_laugh_emoji), style = MaterialTheme.typography.titleLarge)
+        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
     }
 }
 

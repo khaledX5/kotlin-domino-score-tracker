@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.khaledx5.dominoscore.audio.GameSoundEvents
 import io.github.khaledx5.dominoscore.audio.MusicController
+import io.github.khaledx5.dominoscore.audio.MusicTrack
 import io.github.khaledx5.dominoscore.domain.command.GameCommand
 import io.github.khaledx5.dominoscore.domain.command.GameCommandRunner
 import io.github.khaledx5.dominoscore.domain.history.ObserveMovesUseCase
@@ -131,6 +132,8 @@ class GameViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState.Loading)
 
     fun playMusic() = music.playGameplayMusic()
+
+    fun playCrickets() = music.playGameplayMusic(MusicTrack.CRICKETS)
 
     fun openScoreEntry(playerId: Long, playerName: String, type: ScoreOperationType) {
         scoreEntry.value = ScoreEntryUi(playerId = playerId, playerName = playerName, type = type)

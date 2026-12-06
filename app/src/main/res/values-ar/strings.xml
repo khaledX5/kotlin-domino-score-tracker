@@ -19,6 +19,7 @@
         <item quantity="other">%1$d نقطة</item>
     </plurals>
     <string name="game_laugh">ضحكة</string>
+    <string name="game_crickets">صرصار الحقل</string>
     <string name="game_live_ranking">الترتيب دلوقتي</string>
     <plurals name="game_qualified_title">
         <item quantity="zero">%1$s وصلوا للنقاط المستهدفة</item>
