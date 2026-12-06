@@ -97,7 +97,7 @@ class HomeContentTest {
     }
 
     @Test
-    fun theSpecialThanksLinkStaysUnderNewGameDuringAGame() {
+    fun theSpecialThanksLinkStaysAtTheBottomDuringAGame() {
         var opened = false
         val game = ActiveGameUi(
             roundNumber = 1,
@@ -118,7 +118,7 @@ class HomeContentTest {
             }
         }
 
-        composeRule.onNodeWithText("Special thanks 💚").performScrollTo().assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Special thanks 💚").assertIsDisplayed().performClick()
         assertTrue(opened)
     }
 }

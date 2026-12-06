@@ -50,7 +50,7 @@ class ArabicLocaleTest {
         composeRule.onNodeWithText("دور جديد").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("سجل الأدوار").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("الإعدادات").assertIsDisplayed()
-        composeRule.onNodeWithText("شكر خاص 💚").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("شكر خاص 💚").assertIsDisplayed()
     }
 
     @Test
