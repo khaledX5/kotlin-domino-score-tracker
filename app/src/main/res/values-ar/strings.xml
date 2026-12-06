@@ -144,6 +144,9 @@
     <string name="score_confirm_add_title">تزوّد لـ %1$s؟</string>
     <string name="score_confirm_penalty_title">تخصم من %1$s؟</string>
     <string name="score_confirm">تأكيد</string>
+    <string name="undo">تراجع</string>
+    <string name="undo_added">%1$s +%2$d</string>
+    <string name="undo_penalty">%1$s −%2$d</string>
     <string name="error_amount_too_low">اكتب %1$d على الأقل</string>
     <string name="error_amount_too_high">اكتب %1$d بالكتير</string>
     <string name="error_score_limit">المجموع ده أكبر من اللازم</string>

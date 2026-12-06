@@ -27,6 +27,7 @@ import io.github.khaledx5.dominoscore.domain.usecase.ObservePlayerMessagesUseCas
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RenamePlayerUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.domain.usecase.UndoScoreUseCase
 import io.github.khaledx5.dominoscore.testing.FakeMusicSettingsStore
 import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
 import io.github.khaledx5.dominoscore.testing.RecordingAudio
@@ -82,6 +83,7 @@ class GameViewModelTest {
         EndRoundUseCase(games, testClock),
         ConfirmWinnerUseCase(games, testClock),
         RenamePlayerUseCase(games, testClock),
+        UndoScoreUseCase(games, messages),
         GameCommandRunner(games, setOf(trashTalk, soundEvents)),
         music,
         soundEvents,
@@ -193,6 +195,70 @@ class GameViewModelTest {
             val after = expectMostRecentItem()
             assertEquals(null, after.entry())
             assertEquals(listOf(15, 0), after.scores())
+        }
+    }
+
+    private fun GameUiState.undo() = (this as GameUiState.Playing).undo
+
+    @Test
+    fun aSavedScoreIsOfferedForUndoForFiveSeconds() = runTest {
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+        val omar = games.activeGame().players.first()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.ADD)
+            viewModel.submitQuickAmount(7)
+            viewModel.confirmScore()
+
+            assertEquals(UndoUi("Omar", ScoreOperationType.ADD, 7), expectMostRecentItem().undo())
+
+            this@runTest.advanceTimeBy(GameViewModel.UNDO_WINDOW_MS + 1)
+            assertEquals(null, expectMostRecentItem().undo())
+        }
+    }
+
+    @Test
+    fun undoTakesTheMoveBackAndClosesTheBar() = runTest {
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+        val mona = games.activeGame().players[1]
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.openScoreEntry(mona.id.value, mona.name.value, ScoreOperationType.PENALTY)
+            viewModel.submitQuickAmount(4)
+            viewModel.confirmScore()
+            assertEquals(listOf(0, -4), expectMostRecentItem().scores())
+
+            viewModel.undoLastScore()
+
+            val after = expectMostRecentItem()
+            assertEquals(listOf(0, 0), after.scores())
+            assertEquals(null, after.undo())
+            assertEquals(emptyList<Any>(), games.operations)
+        }
+    }
+
+    @Test
+    fun endingTheRoundClosesTheUndoBar() = runTest {
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+        val omar = games.activeGame().players.first()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.openScoreEntry(omar.id.value, omar.name.value, ScoreOperationType.ADD)
+            viewModel.submitQuickAmount(3)
+            viewModel.confirmScore()
+            viewModel.onPrimaryAction(PrimaryAction.END_ROUND)
+
+            assertEquals(null, expectMostRecentItem().undo())
+            // Nothing to take back any more: the tap does nothing and the score stays.
+            viewModel.undoLastScore()
+            expectNoEvents()
+            assertEquals(3, games.activeGame().players.first().score)
         }
     }
 

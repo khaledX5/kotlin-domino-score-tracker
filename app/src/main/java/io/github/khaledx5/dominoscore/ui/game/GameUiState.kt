@@ -34,6 +34,8 @@ sealed interface GameUiState {
         val changePlayersEnabled: Boolean = false,
         /** A moment of the game shown for a short while at the top, like a tie or the final stretch. */
         val reaction: GameSoundEvent? = null,
+        /** The move just saved, offered for a few seconds so the table can take it back. */
+        val undo: UndoUi? = null,
     ) : GameUiState
 }
 
@@ -91,6 +93,10 @@ enum class TargetEditError {
     TOO_HIGH,
     UNCHANGED,
 }
+
+/** The undo bar under the cards: who got the move, which kind and how much. */
+@Immutable
+data class UndoUi(val playerName: String, val type: ScoreOperationType, val amount: Int)
 
 /** The open "change target" dialog. Nothing changes until the table confirms. */
 @Immutable

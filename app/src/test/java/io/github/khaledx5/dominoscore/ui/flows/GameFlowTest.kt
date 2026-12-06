@@ -26,6 +26,7 @@ import io.github.khaledx5.dominoscore.domain.usecase.ObservePlayerMessagesUseCas
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RenamePlayerUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.domain.usecase.UndoScoreUseCase
 import io.github.khaledx5.dominoscore.testing.FakeMusicSettingsStore
 import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
 import io.github.khaledx5.dominoscore.testing.RecordingAudio
@@ -75,6 +76,7 @@ class GameFlowTest {
             EndRoundUseCase(games, testClock),
             ConfirmWinnerUseCase(games, testClock),
             RenamePlayerUseCase(games, testClock),
+            UndoScoreUseCase(games, messages),
             GameCommandRunner(
                 games,
                 setOf(

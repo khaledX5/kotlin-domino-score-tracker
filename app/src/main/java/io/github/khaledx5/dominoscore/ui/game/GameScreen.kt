@@ -118,6 +118,8 @@ fun GameScreen(
                 changePlayersEnabled = current.changePlayersEnabled,
                 onToggleChangePlayers = viewModel::toggleChangePlayers,
                 reaction = current.reaction,
+                undo = current.undo,
+                onUndo = viewModel::undoLastScore,
                 modifier = modifier,
             )
             current.rename?.let { edit ->
@@ -185,6 +187,8 @@ fun GameContent(
     onToggleChangePlayers: () -> Unit = {},
     reaction: GameSoundEvent? = null,
     onPlayCrickets: () -> Unit = {},
+    undo: UndoUi? = null,
+    onUndo: () -> Unit = {},
 ) {
     KeepScreenOn()
     val haptics = LocalHapticFeedback.current
@@ -260,6 +264,7 @@ fun GameContent(
                     .align(Alignment.TopCenter)
                     .padding(top = Spacing.s),
             )
+            UndoBar(undo = undo, onUndo = onUndo, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }
 }

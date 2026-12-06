@@ -14,6 +14,7 @@ import io.github.khaledx5.dominoscore.domain.model.PlayerId
 import io.github.khaledx5.dominoscore.domain.model.PlayerNameError
 import io.github.khaledx5.dominoscore.domain.model.RangeError
 import io.github.khaledx5.dominoscore.domain.model.ScoreAmount
+import io.github.khaledx5.dominoscore.domain.model.ScoreOperation
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.model.TargetScore
 import io.github.khaledx5.dominoscore.domain.rules.PrimaryAction
@@ -32,6 +33,7 @@ import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RenamePlayerUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.ScoreLimitReached
 import io.github.khaledx5.dominoscore.domain.usecase.TargetUnchanged
+import io.github.khaledx5.dominoscore.domain.usecase.UndoScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.UnknownPlayer
 import io.github.khaledx5.dominoscore.ui.components.withMessages
 import io.github.khaledx5.dominoscore.ui.setup.NameFieldError
@@ -63,6 +65,7 @@ class GameViewModel @Inject constructor(
     private val endRound: EndRoundUseCase,
     private val endGameWith: ConfirmWinnerUseCase,
     private val renamePlayer: RenamePlayerUseCase,
+    private val undoScore: UndoScoreUseCase,
     private val commands: GameCommandRunner,
     private val music: MusicController,
     soundEvents: GameSoundEvents,
@@ -80,11 +83,19 @@ class GameViewModel @Inject constructor(
 
     private val changePlayers = MutableStateFlow(false)
     private val reaction = MutableStateFlow<GameSoundEvent?>(null)
+
+    /** The move the table can still take back, for [UNDO_WINDOW_MS] after it was saved. */
+    private val undoOffer = MutableStateFlow<UndoOffer?>(null)
+    private var undoTimer: Job? = null
+
     private val screenState = combine(
         combine(scoreEntry, targetEdit, endedRound, winnerPick, rename, ::ScreenState),
         changePlayers,
         reaction,
-    ) { screen, enabled, shown -> screen.copy(changePlayersEnabled = enabled, reaction = shown) }
+        undoOffer,
+    ) { screen, enabled, shown, offer ->
+        screen.copy(changePlayersEnabled = enabled, reaction = shown, undo = offer?.ui)
+    }
 
     init {
         // Each event shows for a moment; a newer one replaces it and starts its own moment.
@@ -127,6 +138,7 @@ class GameViewModel @Inject constructor(
                 rename = screen.rename,
                 changePlayersEnabled = screen.changePlayersEnabled,
                 reaction = screen.reaction,
+                undo = screen.undo,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState.Loading)
@@ -174,6 +186,31 @@ class GameViewModel @Inject constructor(
 
     /** Back to the amounts: nothing was saved. */
     fun cancelScore() = scoreEntry.update { it?.copy(pendingAmount = null) }
+
+    /**
+     * Takes back the move offered in the undo bar. The bar closes at once, so a double tap cannot
+     * take back two moves. The domain refuses a move that is no longer the newest of the round in
+     * progress; then nothing changes and the screen already shows what the table has.
+     */
+    fun undoLastScore() {
+        val offer = undoOffer.value ?: return
+        clearUndo()
+        viewModelScope.launch { undoScore(offer.operation) }
+    }
+
+    private fun offerUndo(operation: ScoreOperation, entry: ScoreEntryUi) {
+        undoTimer?.cancel()
+        undoOffer.value = UndoOffer(operation, UndoUi(entry.playerName, entry.type, operation.amount.value))
+        undoTimer = viewModelScope.launch {
+            delay(UNDO_WINDOW_MS)
+            undoOffer.value = null
+        }
+    }
+
+    private fun clearUndo() {
+        undoTimer?.cancel()
+        undoOffer.value = null
+    }
 
     fun openTargetEdit(currentTarget: Int) {
         targetEdit.value = TargetEditUi(currentTarget = currentTarget, text = currentTarget.toString())
@@ -246,6 +283,7 @@ class GameViewModel @Inject constructor(
         val winnerId = pick.selectedId ?: return
         val gameId = (uiState.value as? GameUiState.Playing)?.game?.gameId ?: return
         finishing.value = Finish.Saving
+        clearUndo()
         viewModelScope.launch {
             val result = endGameWith(PlayerId(winnerId))
             winnerPick.value = null
@@ -263,7 +301,10 @@ class GameViewModel @Inject constructor(
         if (endRoundJob?.isActive == true) return
         endRoundJob = viewModelScope.launch {
             val result = commands.run(GameCommand.EndRound) { endRound() }
-            if (result is Outcome.Success) endedRound.value = result.value
+            if (result is Outcome.Success) {
+                clearUndo()
+                endedRound.value = result.value
+            }
         }
     }
 
@@ -315,7 +356,10 @@ class GameViewModel @Inject constructor(
                     recordScore(player, entry.type, amount)
                 }
             ) {
-                is Outcome.Success -> scoreEntry.value = null
+                is Outcome.Success -> {
+                    scoreEntry.value = null
+                    offerUndo(result.value, entry)
+                }
 
                 is Outcome.Failure -> when (val error = result.error) {
                     is InvalidAmount -> scoreEntry.value = entry.copy(error = error.error.toEntryError())
@@ -328,6 +372,9 @@ class GameViewModel @Inject constructor(
             }
         }
     }
+
+    /** The saved move behind the undo bar, and what the bar says about it. */
+    private data class UndoOffer(val operation: ScoreOperation, val ui: UndoUi)
 
     private sealed interface Finish {
         data object None : Finish
@@ -346,9 +393,13 @@ class GameViewModel @Inject constructor(
         val rename: RenameUi?,
         val changePlayersEnabled: Boolean = false,
         val reaction: GameSoundEvent? = null,
+        val undo: UndoUi? = null,
     )
 
     companion object {
+        /** How long the table can take back a move it just saved. */
+        const val UNDO_WINDOW_MS = 5_000L
+
         /** How long a visual reaction stays at the top of the game. */
         const val REACTION_MS = 1_500L
         private const val STOP_TIMEOUT_MS = 5_000L
