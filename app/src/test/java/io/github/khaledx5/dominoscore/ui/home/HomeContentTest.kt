@@ -95,4 +95,30 @@ class HomeContentTest {
         composeRule.onNodeWithText("Past games").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Settings").assertIsDisplayed()
     }
+
+    @Test
+    fun theSpecialThanksLinkStaysUnderNewGameDuringAGame() {
+        var opened = false
+        val game = ActiveGameUi(
+            roundNumber = 1,
+            target = 51,
+            standings = listOf(
+                StandingUi(playerId = 1, rank = 1, name = "Omar", score = 0, colorIndex = 0, qualified = false),
+            ),
+        )
+        composeRule.setContent {
+            DominoTheme {
+                HomeContent(
+                    state = HomeUiState.Ready(game),
+                    onNewGame = {},
+                    onContinueGame = {},
+                    onOpenSettings = {},
+                    onOpenCredits = { opened = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Special thanks 💚").performScrollTo().assertIsDisplayed().performClick()
+        assertTrue(opened)
+    }
 }

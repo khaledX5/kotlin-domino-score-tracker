@@ -189,6 +189,7 @@
         <item quantity="other">Use %1$d characters or fewer</item>
     </plurals>
     <string name="error_name_duplicate">Another player already has this name</string>
+    <string name="home_credits">Special thanks 💚</string>
     <string name="credits_title">Special thanks</string>
     <string name="credits_intro">Thank you to the people who shared ideas and helped bring this app to Google Play.</string>
     <string name="credits_closing">And every tester who played with us 💚</string>

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,7 @@ fun HomeScreen(
     onNewGame: () -> Unit,
     onContinueGame: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenCredits: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -50,6 +52,7 @@ fun HomeScreen(
         onOpenSettings = { showSettings = true },
         modifier = modifier,
         onOpenHistory = onOpenHistory,
+        onOpenCredits = onOpenCredits,
     )
     if (showSettings) {
         SettingsSheet(onDismiss = { showSettings = false })
@@ -64,6 +67,7 @@ fun HomeContent(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenHistory: () -> Unit = {},
+    onOpenCredits: () -> Unit = {},
 ) {
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
@@ -105,6 +109,14 @@ fun HomeContent(
                     .height(Spacing.primaryButtonHeight),
             ) {
                 Text(stringResource(R.string.home_new_game), style = MaterialTheme.typography.titleMedium)
+            }
+            // A quiet link, not a second call to action: it stays under New game with or without a game in progress.
+            TextButton(onClick = onOpenCredits) {
+                Text(
+                    text = stringResource(R.string.home_credits),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

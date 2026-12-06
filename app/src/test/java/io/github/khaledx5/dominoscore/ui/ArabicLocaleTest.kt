@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import io.github.khaledx5.dominoscore.R
@@ -49,6 +50,7 @@ class ArabicLocaleTest {
         composeRule.onNodeWithText("دور جديد").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("سجل الأدوار").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("الإعدادات").assertIsDisplayed()
+        composeRule.onNodeWithText("شكر خاص 💚").performScrollTo().assertIsDisplayed()
     }
 
     @Test

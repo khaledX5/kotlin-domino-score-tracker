@@ -11,6 +11,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import io.github.khaledx5.dominoscore.ui.credits.CreditsScreen
 import io.github.khaledx5.dominoscore.ui.game.GameScreen
 import io.github.khaledx5.dominoscore.ui.game.MovesScreen
 import io.github.khaledx5.dominoscore.ui.history.GameDetailScreen
@@ -39,6 +40,10 @@ data object MovesDestination
 @Serializable
 data object HistoryDestination
 
+/** The people thanked for ideas and for helping the app reach the store. */
+@Serializable
+data object CreditsDestination
+
 /** The rounds of one past game. */
 @Serializable
 data class GameDetailDestination(val gameId: Long)
@@ -59,7 +64,11 @@ fun DominoNavHost(modifier: Modifier = Modifier, navController: NavHostControlle
                 onNewGame = { navController.navigate(SetupDestination) },
                 onContinueGame = { navController.navigate(GameDestination) },
                 onOpenHistory = { navController.navigate(HistoryDestination) },
+                onOpenCredits = { navController.navigate(CreditsDestination) },
             )
+        }
+        composable<CreditsDestination> {
+            CreditsScreen(onBack = { navController.popBackStack() })
         }
         composable<MovesDestination> {
             MovesScreen(
