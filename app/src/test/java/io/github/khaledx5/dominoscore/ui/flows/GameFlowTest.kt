@@ -2,6 +2,7 @@ package io.github.khaledx5.dominoscore.ui.flows
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -102,7 +103,7 @@ class GameFlowTest {
 
     /** Opens the Add sheet of the player in [seat], taps the quick amount [amount] and confirms it. */
     private fun add(seat: Int, amount: Int) {
-        composeRule.onAllNodesWithText("Add")[seat].performScrollTo().performClick()
+        composeRule.onAllNodesWithContentDescription("Add")[seat].performScrollTo().performClick()
         composeRule.onNodeWithText("+$amount").performClick()
         composeRule.onNodeWithText("Confirm").performClick()
         composeRule.waitForIdle()

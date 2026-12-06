@@ -262,8 +262,8 @@ private fun GameList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal, vertical = Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         item(key = "changePlayers") {
             ChangePlayersSwitch(enabled = changePlayersEnabled, onToggle = onToggleChangePlayers)
@@ -309,7 +309,7 @@ private fun ChangePlayersSwitch(enabled: Boolean, onToggle: () -> Unit, modifier
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

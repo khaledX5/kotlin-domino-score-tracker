@@ -7,10 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,16 +43,17 @@ import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
 
 /**
- * A player's card on the game screen: who they are, where they stand and their score.
- * A KING or KOOZ title won while the card is on screen arrives with its own animation.
+ * A player's card on the game screen, kept short so four players fit on one phone screen without
+ * scrolling: avatar, name, score and the score buttons on one line; the title and the latest
+ * message on the line under the name. A KING or KOOZ title won while the card is on screen arrives
+ * with its own animation.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlayerCard(
     player: StandingUi,
     modifier: Modifier = Modifier,
     onRename: (() -> Unit)? = null,
-    actions: @Composable ColumnScope.() -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val gameColors = DominoThemeExtras.gameColors
     val settled = rememberSettled()
@@ -68,41 +67,52 @@ fun PlayerCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(2.dp, border),
     ) {
-        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            val renameLabel = stringResource(R.string.rename_action)
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
             Row(
-                modifier = if (onRename == null) {
-                    Modifier
-                } else {
-                    Modifier.clickable(onClickLabel = renameLabel, onClick = onRename)
-                },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                PlayerAvatar(
-                    name = player.name,
-                    color = gameColors.players[player.colorIndex % gameColors.players.size],
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                val renameLabel = stringResource(R.string.rename_action)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (onRename == null) {
+                                Modifier
+                            } else {
+                                Modifier.clickable(onClickLabel = renameLabel, onClick = onRename)
+                            },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) {
+                    PlayerAvatar(
+                        name = player.name,
+                        color = gameColors.players[player.colorIndex % gameColors.players.size],
+                    )
                     Text(
                         text = player.name,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    ) {
-                        if (!player.isKing && !player.isKooz) RankChip(rank = player.rank)
-                        if (player.isKing) CrownEntrance(animate = settled) { KingBadge() }
-                        if (player.isKooz) BucketDrop(animate = settled) { KoozBadge() }
-                    }
-                    PlayerMessageLine(player.message)
                 }
-                AnimatedScore(score = player.score)
+                AnimatedScore(score = player.score, style = MaterialTheme.typography.headlineMedium)
+                actions()
             }
-            actions()
+            Row(
+                modifier = Modifier.padding(start = AVATAR_SIZE + Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                if (!player.isKing && !player.isKooz) RankChip(rank = player.rank)
+                if (player.isKing) CrownEntrance(animate = settled) { KingBadge() }
+                if (player.isKooz) BucketDrop(animate = settled) { KoozBadge() }
+                PlayerMessageLine(player.message, modifier = Modifier.weight(1f, fill = false))
+            }
         }
     }
 }
@@ -115,13 +125,13 @@ private fun PlayerAvatar(name: String, color: Color, modifier: Modifier = Modifi
         MaterialTheme.colorScheme.surface
     }
     Surface(
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(AVATAR_SIZE),
         shape = MaterialTheme.shapes.medium,
         color = color,
         contentColor = textColor,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge)
+            Text(text = name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -141,18 +151,20 @@ private fun RankChip(rank: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** The two score buttons under each card. Colour and sign tell them apart, not only the word. */
+/**
+ * The two score buttons at the end of each card. Colour and sign tell them apart, and each one
+ * says "Add" or "Penalty" to screen readers.
+ */
 @Composable
 fun ScoreButtons(onAdd: () -> Unit, onPenalty: () -> Unit, modifier: Modifier = Modifier) {
     val gameColors = DominoThemeExtras.gameColors
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         ScoreButton(
             label = stringResource(R.string.game_add),
             iconRes = R.drawable.ic_add,
             accent = gameColors.add,
             container = gameColors.addContainer,
             onClick = onAdd,
-            modifier = Modifier.weight(1f),
         )
         ScoreButton(
             label = stringResource(R.string.game_penalty),
@@ -160,7 +172,6 @@ fun ScoreButtons(onAdd: () -> Unit, onPenalty: () -> Unit, modifier: Modifier = 
             accent = gameColors.penalty,
             container = gameColors.penaltyContainer,
             onClick = onPenalty,
-            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -174,28 +185,25 @@ private fun ScoreButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium, color = container) {
-        Row(
-            modifier = Modifier.padding(vertical = Spacing.m),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(SCORE_BUTTON_SIZE),
+        shape = MaterialTheme.shapes.medium,
+        color = container,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(iconRes),
-                contentDescription = null,
+                contentDescription = label,
                 tint = accent,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = Spacing.xs),
+                modifier = Modifier.size(24.dp),
             )
         }
     }
 }
 
+private val AVATAR_SIZE = 40.dp
+private val SCORE_BUTTON_SIZE = 48.dp
 private const val AVATAR_LIGHT_THRESHOLD = 0.4f
 
 @Preview
