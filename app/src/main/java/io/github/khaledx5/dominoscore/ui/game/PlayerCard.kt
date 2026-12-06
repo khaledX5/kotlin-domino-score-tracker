@@ -3,6 +3,7 @@ package io.github.khaledx5.dominoscore.ui.game
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -78,7 +80,7 @@ fun PlayerCard(
                 val renameLabel = stringResource(R.string.rename_action)
                 Row(
                     modifier = Modifier
-                        .weight(1f)
+                        .widthIn(max = NAME_MAX_WIDTH)
                         .then(
                             if (onRename == null) {
                                 Modifier
@@ -100,7 +102,10 @@ fun PlayerCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                AnimatedScore(score = player.score, style = MaterialTheme.typography.headlineMedium)
+                // The score sits in the middle of the space between the name and the buttons.
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    ScoreBadge(player)
+                }
                 actions()
             }
             Row(
@@ -114,6 +119,30 @@ fun PlayerCard(
                 PlayerMessageLine(player.message, modifier = Modifier.weight(1f, fill = false))
             }
         }
+    }
+}
+
+/** The score on a soft pill, tinted gold for KING, coral for KOOZ and neutral for everyone else. */
+@Composable
+private fun ScoreBadge(player: StandingUi, modifier: Modifier = Modifier) {
+    val gameColors = DominoThemeExtras.gameColors
+    val container by animateColorAsState(
+        targetValue = when {
+            player.isKing -> gameColors.kingContainer
+            player.isKooz -> gameColors.koozContainer
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+        label = "scoreBadge",
+    )
+    // A background, not a Surface: the floating +N / -N label must not be clipped by the pill.
+    Box(
+        modifier = modifier
+            .widthIn(min = SCORE_BADGE_MIN_WIDTH)
+            .background(container, MaterialTheme.shapes.extraLarge)
+            .padding(horizontal = Spacing.m, vertical = Spacing.xs),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedScore(score = player.score, style = MaterialTheme.typography.headlineMedium)
     }
 }
 
@@ -203,6 +232,8 @@ private fun ScoreButton(
 }
 
 private val AVATAR_SIZE = 40.dp
+private val NAME_MAX_WIDTH = 120.dp
+private val SCORE_BADGE_MIN_WIDTH = 64.dp
 private val SCORE_BUTTON_SIZE = 48.dp
 private const val AVATAR_LIGHT_THRESHOLD = 0.4f
 
