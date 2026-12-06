@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme: the window behind the first frame is the navy the app is drawn on. -->
+    <color name="window_background">#101B2D</color>
+</resources>

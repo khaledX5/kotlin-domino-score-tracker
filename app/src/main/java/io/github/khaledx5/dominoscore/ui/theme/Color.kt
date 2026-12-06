@@ -31,13 +31,28 @@ internal object PlayerOnlyColors {
     val Pink = Color(0xFFEC4899)
 }
 
-/** A light wash of a palette color on white, for badge and highlight backgrounds. */
-private fun Color.tint(strength: Float): Color = copy(alpha = strength).compositeOver(MidnightTeal.White)
+/** A wash of a palette color on [base] (white by default), for badge and highlight backgrounds. */
+private fun Color.tint(strength: Float, base: Color = MidnightTeal.White): Color =
+    copy(alpha = strength).compositeOver(base)
 
 private const val CONTAINER_TINT = 0.16f
+private const val DARK_CONTAINER_TINT = 0.24f
 private const val OUTLINE_TINT = 0.35f
+private const val RAISED_SLATE_TINT = 0.06f
 
 internal val OutlineGray = MidnightTeal.MutedGray.tint(OUTLINE_TINT)
+
+/** Dark theme: the same gray, washed on navy instead of white. */
+internal val DarkOutlineGray = MidnightTeal.MutedGray.tint(OUTLINE_TINT, MidnightTeal.MidnightNavy)
+
+/**
+ * Dark theme: teal washed on slate, for primary containers. It must differ from the slate surface,
+ * or Material would pick the container's mint text for everything drawn on a card.
+ */
+internal val DarkTealWash = MidnightTeal.ElectricTeal.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate)
+
+/** Dark theme: slate one step lighter, for the highest containers and fields. */
+internal val RaisedSlate = MidnightTeal.OffWhite.tint(RAISED_SLATE_TINT, MidnightTeal.DeepSlate)
 
 /** Colors with a game meaning that Material's scheme has no slot for. */
 @Immutable
@@ -80,4 +95,25 @@ internal val MidnightTealGameColors = GameColors(
         PlayerOnlyColors.Orange,
         PlayerOnlyColors.Pink,
     ),
+)
+
+/**
+ * The dark theme's game colors. Badges are washed on slate, the cards they sit on. The brand tile
+ * turns teal, because a navy tile would vanish on the navy background, and slate (player color 4)
+ * becomes off-white for the same reason. The order stays, so a saved color index means the same seat color.
+ */
+internal val MidnightTealDarkGameColors = GameColors(
+    brand = MidnightTeal.ElectricTeal,
+    onBrand = MidnightTeal.MidnightNavy,
+    add = MidnightTeal.ElectricTeal,
+    addContainer = MidnightTeal.ElectricTeal.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate),
+    penalty = MidnightTeal.Coral,
+    penaltyContainer = MidnightTeal.Coral.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate),
+    qualified = MidnightTeal.WarmGold,
+    qualifiedContainer = MidnightTeal.WarmGold.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate),
+    king = MidnightTeal.WarmGold,
+    kingContainer = MidnightTeal.WarmGold.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate),
+    kooz = MidnightTeal.Coral,
+    koozContainer = MidnightTeal.Coral.tint(DARK_CONTAINER_TINT, MidnightTeal.DeepSlate),
+    players = MidnightTealGameColors.players.map { if (it == MidnightTeal.DeepSlate) MidnightTeal.OffWhite else it },
 )

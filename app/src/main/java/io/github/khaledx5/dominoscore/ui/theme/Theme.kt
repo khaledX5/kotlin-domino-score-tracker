@@ -1,6 +1,8 @@
 package io.github.khaledx5.dominoscore.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,16 +43,52 @@ private val MidnightTealColorScheme = lightColorScheme(
     onError = MidnightTeal.MidnightNavy,
 )
 
+/**
+ * Midnight Teal at night: navy background, slate cards, off-white text, the same teal, gold and coral.
+ * Text on teal stays navy, as in the light theme.
+ */
+private val MidnightTealDarkColorScheme = darkColorScheme(
+    primary = MidnightTeal.ElectricTeal,
+    onPrimary = MidnightTeal.MidnightNavy,
+    primaryContainer = DarkTealWash,
+    onPrimaryContainer = MidnightTeal.SoftMint,
+    secondary = MidnightTeal.OffWhite,
+    onSecondary = MidnightTeal.MidnightNavy,
+    secondaryContainer = RaisedSlate,
+    onSecondaryContainer = MidnightTeal.OffWhite,
+    tertiary = MidnightTeal.WarmGold,
+    onTertiary = MidnightTeal.MidnightNavy,
+    background = MidnightTeal.MidnightNavy,
+    onBackground = MidnightTeal.OffWhite,
+    surface = MidnightTeal.DeepSlate,
+    onSurface = MidnightTeal.OffWhite,
+    surfaceVariant = MidnightTeal.DeepSlate,
+    onSurfaceVariant = MidnightTeal.MutedGray,
+    surfaceContainerLowest = MidnightTeal.MidnightNavy,
+    surfaceContainerLow = MidnightTeal.DeepSlate,
+    surfaceContainer = MidnightTeal.DeepSlate,
+    surfaceContainerHigh = MidnightTeal.DeepSlate,
+    surfaceContainerHighest = RaisedSlate,
+    inverseSurface = MidnightTeal.OffWhite,
+    inverseOnSurface = MidnightTeal.MidnightNavy,
+    inversePrimary = MidnightTeal.DeepSlate,
+    outline = DarkOutlineGray,
+    outlineVariant = DarkOutlineGray,
+    error = MidnightTeal.Coral,
+    onError = MidnightTeal.MidnightNavy,
+)
+
 private val LocalGameColors = staticCompositionLocalOf { MidnightTealGameColors }
 
-/** The app ships one light theme, matching the score sheet look players expect at the table. */
+/** Light like a score sheet by day, Midnight Teal dark at night; [darkTheme] follows the phone unless told. */
 @Composable
-fun DominoTheme(content: @Composable () -> Unit) {
+fun DominoTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     // The app language decides the font: Cairo for Arabic, Inter for everything else.
     val isArabic = LocalConfiguration.current.locales[0].language == ARABIC
-    CompositionLocalProvider(LocalGameColors provides MidnightTealGameColors) {
+    val gameColors = if (darkTheme) MidnightTealDarkGameColors else MidnightTealGameColors
+    CompositionLocalProvider(LocalGameColors provides gameColors) {
         MaterialTheme(
-            colorScheme = MidnightTealColorScheme,
+            colorScheme = if (darkTheme) MidnightTealDarkColorScheme else MidnightTealColorScheme,
             shapes = DominoShapes,
             typography = if (isArabic) ArabicTypography else EnglishTypography,
             content = content,
