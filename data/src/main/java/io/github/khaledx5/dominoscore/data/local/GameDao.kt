@@ -103,6 +103,12 @@ interface GameDao {
     @Query("UPDATE games SET status = 'ABANDONED' WHERE status = 'ACTIVE'")
     suspend fun abandonActiveGame(): Int
 
+    @Query("SELECT * FROM score_operations WHERE game_id = :gameId ORDER BY id DESC LIMIT 1")
+    suspend fun findNewestScoreOperation(gameId: Long): ScoreOperationEntity?
+
+    @Query("DELETE FROM score_operations WHERE id = :operationId")
+    suspend fun deleteScoreOperation(operationId: Long): Int
+
     @Query("UPDATE players SET score = :score WHERE id = :playerId")
     suspend fun updateScore(playerId: Long, score: Int)
 

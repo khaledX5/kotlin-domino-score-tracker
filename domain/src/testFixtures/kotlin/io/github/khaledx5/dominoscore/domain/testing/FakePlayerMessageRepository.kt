@@ -4,6 +4,7 @@ import io.github.khaledx5.dominoscore.domain.messages.PlayerMessageRecord
 import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.model.PlayerId
 import io.github.khaledx5.dominoscore.domain.repository.PlayerMessageRepository
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,5 +27,9 @@ class FakePlayerMessageRepository : PlayerMessageRepository {
 
     override suspend fun save(records: List<PlayerMessageRecord>) {
         if (records.isNotEmpty()) this.records.update { it + records }
+    }
+
+    override suspend fun removeSince(gameId: GameId, since: Instant) {
+        records.update { list -> list.filterNot { it.gameId == gameId && it.createdAt >= since } }
     }
 }

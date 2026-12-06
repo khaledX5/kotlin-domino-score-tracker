@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import java.time.Instant
 
-/** Append-only score log. Rows are inserted, never updated or deleted on their own. */
+/** Append-only score log. Rows are never updated; only the newest one can be removed, by an undo. */
 @Entity(
     tableName = "score_operations",
     foreignKeys = [

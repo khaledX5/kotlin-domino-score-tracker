@@ -7,6 +7,7 @@ import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.model.PlayerId
 import io.github.khaledx5.dominoscore.domain.model.RoundId
 import io.github.khaledx5.dominoscore.domain.repository.PlayerMessageRepository
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,10 @@ class RoomPlayerMessageRepository(database: DominoDatabase) : PlayerMessageRepos
 
     override suspend fun save(records: List<PlayerMessageRecord>) {
         if (records.isNotEmpty()) dao.insertAll(records.map { it.toEntity() })
+    }
+
+    override suspend fun removeSince(gameId: GameId, since: Instant) {
+        dao.deleteSince(gameId.value, since)
     }
 }
 

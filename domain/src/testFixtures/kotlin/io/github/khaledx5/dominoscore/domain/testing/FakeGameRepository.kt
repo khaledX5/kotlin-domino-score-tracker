@@ -120,6 +120,19 @@ class FakeGameRepository : GameRepository {
         )
     }
 
+    override suspend fun undoScore(gameId: GameId, operation: ScoreOperation) = write(gameId) { game ->
+        val log = operationsByGame.getValue(gameId)
+        check(log.lastOrNull() == operation) { "Only the newest score of game $gameId can be undone" }
+        log.removeAt(log.lastIndex)
+        operations.removeAt(operations.lastIndexOf(operation))
+        moves.update { all -> all - all.last { it.first == gameId } }
+        game.copy(
+            players = game.players.map {
+                if (it.id == operation.playerId) it.copy(score = operation.previousScore) else it
+            },
+        )
+    }
+
     override suspend fun changeTarget(gameId: GameId, newTarget: TargetScore, changedAt: Instant) =
         write(gameId) { it.copy(target = newTarget) }
 

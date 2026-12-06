@@ -85,6 +85,19 @@ class RoomPlayerMessageRepositoryTest {
     }
 
     @Test
+    fun removeSinceDropsNewerMessagesOfTheGameOnly() = runTest {
+        val game = startGame()
+        val repository = RoomPlayerMessageRepository(database)
+        val older = game.record(0, "first_time_king_001", MessageCategory.FIRST_TIME_KING)
+        val newer = game.record(1, "first_time_kooz_004", MessageCategory.FIRST_TIME_KOOZ, second = 10)
+        repository.save(listOf(older, newer))
+
+        repository.removeSince(game.id, t0.plusSeconds(10))
+
+        assertEquals(listOf(older), repository.history(game.id))
+    }
+
+    @Test
     fun theLatestMessageIsKeptPerPlayer() = runTest {
         val game = startGame()
         val repository = RoomPlayerMessageRepository(database)

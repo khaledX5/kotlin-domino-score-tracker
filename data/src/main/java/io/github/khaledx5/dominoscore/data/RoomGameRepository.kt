@@ -100,6 +100,17 @@ class RoomGameRepository(private val database: DominoDatabase) : GameRepository 
         dao.updateScore(operation.playerId.value, operation.newScore)
     }
 
+    override suspend fun undoScore(gameId: GameId, operation: ScoreOperation) = database.withTransaction {
+        val newest = checkNotNull(dao.findNewestScoreOperation(gameId.value)) {
+            "Game ${gameId.value} has no score to undo"
+        }
+        check(newest.playerId == operation.playerId.value && newest.newScore == operation.newScore) {
+            "Only the newest score of game ${gameId.value} can be undone"
+        }
+        dao.deleteScoreOperation(newest.id)
+        dao.updateScore(newest.playerId, newest.previousScore)
+    }
+
     override suspend fun changeTarget(gameId: GameId, newTarget: TargetScore, changedAt: Instant) =
         database.withTransaction {
             val game = checkNotNull(dao.findGameRow(gameId.value)) { "Game ${gameId.value} not found" }

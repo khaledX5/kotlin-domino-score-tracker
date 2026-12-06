@@ -16,13 +16,16 @@ sealed interface ConfirmWinnerError
 
 sealed interface RenamePlayerError
 
+sealed interface UndoScoreError
+
 /** No game is in progress, for example because it ended or was replaced on another screen. */
 data object NoActiveGame :
     RecordScoreError,
     ChangeTargetError,
     EndRoundError,
     ConfirmWinnerError,
-    RenamePlayerError
+    RenamePlayerError,
+    UndoScoreError
 
 /** The player is not part of the active game. */
 data object UnknownPlayer :
@@ -59,3 +62,9 @@ data object NotACandidate : ConfirmWinnerError
 data class InvalidName(val error: PlayerNameError) : RenamePlayerError
 
 data object NameTaken : RenamePlayerError
+
+/**
+ * The move can no longer be taken back: a newer move was saved, its round ended, or its player's
+ * score changed since. Only the newest move of the round in progress can be undone.
+ */
+data object NothingToUndo : UndoScoreError

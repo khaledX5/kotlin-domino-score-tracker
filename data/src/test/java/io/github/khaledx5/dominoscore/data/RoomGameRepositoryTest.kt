@@ -135,6 +135,30 @@ class RoomGameRepositoryTest {
     }
 
     @Test
+    fun undoScoreRemovesTheNewestOperationAndRestoresTheScore() = runTest {
+        val game = start("Omar", "Mona")
+        repository.recordScore(game.id, add(game, seat = 1, amount = 10))
+        val newest = add(game, seat = 1, amount = 25, previous = 10)
+        repository.recordScore(game.id, newest)
+
+        repository.undoScore(game.id, newest)
+
+        assertEquals(10, repository.findActiveGame()?.players?.get(1)?.score)
+        assertEquals(listOf(10), dao.findScoreOperations(game.id.value).map { it.newScore })
+    }
+
+    @Test
+    fun undoScoreRejectsAnOperationThatIsNotTheNewest() = runTest {
+        val game = start("Omar", "Mona")
+        val older = add(game, seat = 0, amount = 5)
+        repository.recordScore(game.id, older)
+        repository.recordScore(game.id, add(game, seat = 1, amount = 7))
+
+        assertIllegalState { repository.undoScore(game.id, older) }
+        assertEquals(2, dao.findScoreOperations(game.id.value).size)
+    }
+
+    @Test
     fun recordScoreRejectsAPlayerOfAnotherGame() = runTest {
         val old = start("Omar", "Mona")
         val game = start("Ali", "Sara")

@@ -69,6 +69,12 @@ interface GameRepository {
     /** Appends [operation] to the score log and sets the player score to its new score. */
     suspend fun recordScore(gameId: GameId, operation: ScoreOperation)
 
+    /**
+     * Removes [operation], the newest entry of the score log of [gameId], and sets its player back
+     * to the score before it, as if the move never happened. Use cases check that it may be undone.
+     */
+    suspend fun undoScore(gameId: GameId, operation: ScoreOperation)
+
     /** Saves the new target and a TARGET_CHANGED event with the old and new values. */
     suspend fun changeTarget(gameId: GameId, newTarget: TargetScore, changedAt: Instant)
 
