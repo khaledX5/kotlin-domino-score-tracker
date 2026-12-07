@@ -1,7 +1,6 @@
 package io.github.khaledx5.dominoscore.domain.history
 
 import io.github.khaledx5.dominoscore.domain.model.ProfileId
-import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.repository.GameRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -22,6 +21,8 @@ data class PlayerCard(
     /** The largest single add the person got, or null when they never got one. */
     val biggestAdd: Int?,
     val recentResults: List<Boolean>,
+    /** What the person earned at this table size, in the order it was earned. */
+    val achievements: Set<Achievement> = emptySet(),
 ) {
     companion object {
         const val RECENT_RESULTS = 5
@@ -56,18 +57,16 @@ private fun List<Boolean>.longestRunOfTrue(): Int =
 
 class GetPlayerCardUseCase @Inject constructor(private val repository: GameRepository) {
     /**
-     * Reads the finished games once. The biggest add and penalty come from the score logs of the
-     * person's games, so they count every move, not only how the game ended.
+     * Reads the finished games once. The biggest add and penalty and the achievements come from the
+     * score logs of the person's games, so they count every move, not only how the game ended.
      */
     suspend operator fun invoke(profileId: ProfileId, playerCount: Int): PlayerCard? {
         val history = historyFor(playerCount, repository.observeCompletedGames().first())
-        val moves = history.resultsOf(profileId).flatMap { (game, standing) ->
-            repository.findScoreLog(game.id).operations.filter { it.playerId == standing.playerId }
-        }
+        val facts = repository.factsOf(profileId, history)
         val biggest = BiggestMoves(
-            add = moves.filter { it.type == ScoreOperationType.ADD }.maxOfOrNull { it.amount.value },
-            penalty = moves.filter { it.type == ScoreOperationType.PENALTY }.maxOfOrNull { it.amount.value },
+            add = facts.mapNotNull { it.biggestAdd }.maxOrNull(),
+            penalty = facts.mapNotNull { it.biggestPenalty }.maxOrNull(),
         )
-        return playerCardFor(profileId, history, biggest)
+        return playerCardFor(profileId, history, biggest)?.copy(achievements = achievementsFrom(facts.reversed()).keys)
     }
 }
