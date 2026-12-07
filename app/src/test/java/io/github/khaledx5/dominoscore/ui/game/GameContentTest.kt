@@ -41,7 +41,7 @@ class GameContentTest {
     fun showsTheRoundTargetAndEveryPlayer() {
         composeRule.setContent {
             DominoTheme {
-                GameContent(game, MusicButtonUi(visible = true), onBack = {
+                GameContent(game, MusicButtonUi(laughVisible = true, cricketsVisible = true), onBack = {
                 }, onPlayMusic = {}, onAdd = {}, onPenalty = {}, onEditTarget = {}, onPrimaryAction = {})
             }
         }
@@ -60,7 +60,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = game,
-                    music = MusicButtonUi(visible = true),
+                    music = MusicButtonUi(laughVisible = true, cricketsVisible = true),
                     onBack = {},
                     onPlayMusic = { taps++ },
                     onAdd = {},
@@ -82,7 +82,7 @@ class GameContentTest {
     fun noMusicButtonWhenGameplayMusicIsOff() {
         composeRule.setContent {
             DominoTheme {
-                GameContent(game, MusicButtonUi(visible = false), onBack = {
+                GameContent(game, MusicButtonUi(laughVisible = false, cricketsVisible = false), onBack = {
                 }, onPlayMusic = {}, onAdd = {}, onPenalty = {}, onEditTarget = {}, onPrimaryAction = {})
             }
         }
@@ -99,7 +99,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = game,
-                    music = MusicButtonUi(visible = true),
+                    music = MusicButtonUi(laughVisible = true, cricketsVisible = true),
                     onBack = {},
                     onPlayMusic = { laughs++ },
                     onAdd = {},
@@ -119,6 +119,25 @@ class GameContentTest {
     }
 
     @Test
+    fun eachSoundButtonHidesOnItsOwn() {
+        var music by mutableStateOf(MusicButtonUi(laughVisible = true, cricketsVisible = false))
+        composeRule.setContent {
+            DominoTheme {
+                GameContent(game, music, onBack = {
+                }, onPlayMusic = {}, onAdd = {}, onPenalty = {}, onEditTarget = {}, onPrimaryAction = {})
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Laugh").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Crickets").assertDoesNotExist()
+
+        music = MusicButtonUi(laughVisible = false, cricketsVisible = true)
+
+        composeRule.onNodeWithContentDescription("Crickets").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Laugh").assertDoesNotExist()
+    }
+
+    @Test
     fun theMainButtonEndsTheRoundUntilSomeoneQualifies() {
         var taps = 0
         var current by mutableStateOf(game)
@@ -126,7 +145,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = current,
-                    music = MusicButtonUi(visible = false),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
                     onBack = {},
                     onPlayMusic = {},
                     onAdd = {},
@@ -160,7 +179,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = game,
-                    music = MusicButtonUi(visible = false),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
                     onBack = {},
                     onPlayMusic = {},
                     onAdd = {},
@@ -182,7 +201,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = game,
-                    music = MusicButtonUi(visible = false),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
                     onBack = {},
                     onPlayMusic = {},
                     onAdd = {},
@@ -221,7 +240,7 @@ class GameContentTest {
             DominoTheme {
                 GameContent(
                     game = game.copy(recentMoves = moves),
-                    music = MusicButtonUi(visible = false),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
                     onBack = {},
                     onPlayMusic = {},
                     onAdd = {},

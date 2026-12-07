@@ -118,7 +118,21 @@ class GameViewModelTest {
         startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
 
         viewModel().uiState.test {
-            assertFalse((expectMostRecentItem() as GameUiState.Playing).music.visible)
+            val music = (expectMostRecentItem() as GameUiState.Playing).music
+            assertFalse(music.laughVisible)
+            assertTrue(music.cricketsVisible)
+        }
+    }
+
+    @Test
+    fun theCricketsButtonIsHiddenWhenItsSwitchIsOff() = runTest {
+        settings.setCricketsEnabled(false)
+        startGame(targetScore = 100, playerNames = listOf("Omar", "Mona"))
+
+        viewModel().uiState.test {
+            val music = (expectMostRecentItem() as GameUiState.Playing).music
+            assertFalse(music.cricketsVisible)
+            assertTrue(music.laughVisible)
         }
     }
 

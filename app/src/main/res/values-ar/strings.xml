@@ -253,6 +253,8 @@
     <string name="settings_music">الصوت</string>
     <string name="settings_gameplay_music">زرار الضحكة</string>
     <string name="settings_gameplay_music_hint">بيظهر 😂 في الدور، وكل ضغطة بتشغّل ضحكة مرة واحدة</string>
+    <string name="settings_crickets">زرار صرصار الحقل</string>
+    <string name="settings_crickets_hint">بيظهر 🦗 في الدور، وكل ضغطة بتشغّل صوته مرة واحدة</string>
     <string name="settings_winner_music">مزيكا الفايز</string>
     <string name="settings_winner_music_hint">بتشتغل بعد ما تأكّد الفايز</string>
     <string name="settings_volume">علو الصوت</string>

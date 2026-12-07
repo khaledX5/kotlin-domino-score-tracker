@@ -130,7 +130,10 @@ class GameViewModel @Inject constructor(
         } else {
             GameUiState.Playing(
                 game = snapshot.toGameUi(messages, allMoves),
-                music = MusicButtonUi(visible = musicSettings.gameplayEnabled),
+                music = MusicButtonUi(
+                    laughVisible = musicSettings.gameplayEnabled,
+                    cricketsVisible = musicSettings.cricketsEnabled,
+                ),
                 scoreEntry = screen.scoreEntry,
                 targetEdit = screen.targetEdit,
                 endedRound = screen.endedRound,

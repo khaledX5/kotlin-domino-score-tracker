@@ -102,9 +102,11 @@ data class UndoUi(val playerName: String, val type: ScoreOperationType, val amou
 @Immutable
 data class TargetEditUi(val currentTarget: Int, val text: String, val error: TargetEditError? = null)
 
-/** The music button is hidden when gameplay music is switched off in the settings. */
+/** The 😂 and 🦗 buttons; each one is hidden when its switch is off in the settings. */
 @Immutable
-data class MusicButtonUi(val visible: Boolean)
+data class MusicButtonUi(val laughVisible: Boolean, val cricketsVisible: Boolean) {
+    val anyVisible: Boolean get() = laughVisible || cricketsVisible
+}
 
 /** How many moves the game screen shows under the live ranking. */
 const val RECENT_MOVES = 6

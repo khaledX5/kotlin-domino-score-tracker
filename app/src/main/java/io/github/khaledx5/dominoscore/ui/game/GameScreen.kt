@@ -214,18 +214,22 @@ fun GameContent(
                     }
                 },
                 actions = {
-                    if (music.visible) {
+                    if (music.anyVisible) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                            SoundButton(
-                                emoji = stringResource(R.string.game_crickets_emoji),
-                                description = stringResource(R.string.game_crickets),
-                                onClick = onPlayCrickets,
-                            )
-                            SoundButton(
-                                emoji = stringResource(R.string.game_laugh_emoji),
-                                description = stringResource(R.string.game_laugh),
-                                onClick = onPlayMusic,
-                            )
+                            if (music.cricketsVisible) {
+                                SoundButton(
+                                    emoji = stringResource(R.string.game_crickets_emoji),
+                                    description = stringResource(R.string.game_crickets),
+                                    onClick = onPlayCrickets,
+                                )
+                            }
+                            if (music.laughVisible) {
+                                SoundButton(
+                                    emoji = stringResource(R.string.game_laugh_emoji),
+                                    description = stringResource(R.string.game_laugh),
+                                    onClick = onPlayMusic,
+                                )
+                            }
                         }
                     }
                 },
@@ -445,7 +449,7 @@ private fun GameContentPreview() {
     DominoTheme {
         GameContent(
             game = GameUi(roundNumber = 2, target = 150, players = players, standings = players),
-            music = MusicButtonUi(visible = true),
+            music = MusicButtonUi(laughVisible = true, cricketsVisible = true),
             onBack = {},
             onPlayMusic = {},
             onAdd = {},

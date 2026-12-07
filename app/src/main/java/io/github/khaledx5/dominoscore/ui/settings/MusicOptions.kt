@@ -31,6 +31,7 @@ fun MusicOptions(
     settings: MusicSettings,
     onGameplayMusicChange: (Boolean) -> Unit,
     onWinnerMusicChange: (Boolean) -> Unit,
+    onCricketsChange: (Boolean) -> Unit,
     onVolumeChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -45,6 +46,12 @@ fun MusicOptions(
             hint = stringResource(R.string.settings_gameplay_music_hint),
             checked = settings.gameplayEnabled,
             onCheckedChange = onGameplayMusicChange,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_crickets),
+            hint = stringResource(R.string.settings_crickets_hint),
+            checked = settings.cricketsEnabled,
+            onCheckedChange = onCricketsChange,
         )
         SwitchRow(
             title = stringResource(R.string.settings_winner_music),
@@ -110,6 +117,7 @@ private fun MusicOptionsPreview() {
             settings = MusicSettings(winnerEnabled = false),
             onGameplayMusicChange = {},
             onWinnerMusicChange = {},
+            onCricketsChange = {},
             onVolumeChange = {},
         )
     }

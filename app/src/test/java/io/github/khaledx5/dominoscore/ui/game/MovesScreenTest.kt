@@ -102,7 +102,7 @@ class MovesScreenTest {
                         standings = players,
                         recentMoves = listOf(MoveUi(1, "Omar", 0, 1, 10, 10)),
                     ),
-                    music = MusicButtonUi(visible = false),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
                     onBack = {},
                     onPlayMusic = {},
                     onAdd = {},

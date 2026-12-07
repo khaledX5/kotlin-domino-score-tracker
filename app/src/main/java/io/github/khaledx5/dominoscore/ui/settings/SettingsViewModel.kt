@@ -51,6 +51,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { musicSettingsStore.setVolume(volume) }
     }
 
+    fun setCricketsEnabled(enabled: Boolean) {
+        viewModelScope.launch { musicSettingsStore.setCricketsEnabled(enabled) }
+    }
+
     fun setEventSoundsEnabled(enabled: Boolean) {
         viewModelScope.launch { musicSettingsStore.setEventSoundsEnabled(enabled) }
     }

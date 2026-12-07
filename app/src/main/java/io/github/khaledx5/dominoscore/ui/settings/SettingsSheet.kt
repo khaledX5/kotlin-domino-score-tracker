@@ -63,6 +63,7 @@ fun SettingsSheet(
                 settings = music,
                 onGameplayMusicChange = viewModel::setGameplayMusicEnabled,
                 onWinnerMusicChange = viewModel::setWinnerMusicEnabled,
+                onCricketsChange = viewModel::setCricketsEnabled,
                 onVolumeChange = viewModel::setMusicVolume,
             )
             GameSoundOptions(

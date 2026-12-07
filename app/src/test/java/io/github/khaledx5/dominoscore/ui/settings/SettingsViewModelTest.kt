@@ -72,8 +72,12 @@ class SettingsViewModelTest {
         viewModel.setGameplayMusicEnabled(false)
         viewModel.setWinnerMusicEnabled(false)
         viewModel.setMusicVolume(0.4f)
+        viewModel.setCricketsEnabled(false)
 
-        assertEquals(MusicSettings(gameplayEnabled = false, winnerEnabled = false, volume = 0.4f), store.settings.value)
+        assertEquals(
+            MusicSettings(gameplayEnabled = false, winnerEnabled = false, volume = 0.4f, cricketsEnabled = false),
+            store.settings.value,
+        )
     }
 
     @Test
