@@ -126,6 +126,7 @@
     <string name="player_card_recent">آخر الأدوار</string>
     <string name="player_card_win">كسب</string>
     <string name="player_card_loss">خسر</string>
+    <string name="summary_new_achievements">🏅 إنجازات جديدة</string>
     <string name="player_card_achievements">الإنجازات %1$d/%2$d</string>
     <string name="achievement_earned">اتاخد</string>
     <string name="achievement_locked">لسه</string>

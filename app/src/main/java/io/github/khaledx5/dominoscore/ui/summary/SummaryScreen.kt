@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,6 +61,8 @@ import io.github.khaledx5.dominoscore.ui.components.ConfettiBurst
 import io.github.khaledx5.dominoscore.ui.components.PlayerMessageLine
 import io.github.khaledx5.dominoscore.ui.components.StandingRow
 import io.github.khaledx5.dominoscore.ui.components.StandingUi
+import io.github.khaledx5.dominoscore.ui.components.achievementEmoji
+import io.github.khaledx5.dominoscore.ui.components.achievementName
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
@@ -175,6 +178,9 @@ fun SummaryContent(
             ) {
                 item(key = "winner") { WinnerHeader(winner = summary.winner) }
                 item(key = "ranking") { FinalRanking(standings = summary.standings) }
+                if (summary.newAchievements.isNotEmpty()) {
+                    item(key = "achievements") { NewAchievements(summary.newAchievements) }
+                }
             }
         }
         ConfettiBurst(
@@ -341,3 +347,35 @@ private fun SummaryPreview() {
 
 /** How long the winner screen celebrates before the review dialog may open. */
 private const val REVIEW_DELAY_MS = 2_500L
+
+/** "🏅 New achievements": each one with its emoji, its name and who earned it in this game. */
+@Composable
+private fun NewAchievements(earned: List<NewAchievementUi>, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = DominoThemeExtras.gameColors.kingContainer),
+    ) {
+        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(text = stringResource(R.string.summary_new_achievements), style = MaterialTheme.typography.titleMedium)
+            earned.forEach { (player, achievement) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    Text(text = achievementEmoji(achievement), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = achievementName(achievement),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = player,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}

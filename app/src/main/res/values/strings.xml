@@ -104,6 +104,7 @@
     <string name="player_card_recent">Last games</string>
     <string name="player_card_win">Won</string>
     <string name="player_card_loss">Lost</string>
+    <string name="summary_new_achievements">🏅 New achievements</string>
     <string name="player_card_achievements">Achievements %1$d/%2$d</string>
     <string name="achievement_earned">earned</string>
     <string name="achievement_locked">not earned yet</string>

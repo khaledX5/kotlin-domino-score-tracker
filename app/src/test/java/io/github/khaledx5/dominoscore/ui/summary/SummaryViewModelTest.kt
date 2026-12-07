@@ -2,11 +2,16 @@ package io.github.khaledx5.dominoscore.ui.summary
 
 import android.app.Activity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.SavedStateHandle
+import io.github.khaledx5.dominoscore.domain.history.Achievement
+import io.github.khaledx5.dominoscore.domain.history.GetNewAchievementsUseCase
 import io.github.khaledx5.dominoscore.domain.messages.MessageLibrary
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.testing.FakeGameRepository
@@ -61,6 +66,7 @@ class SummaryViewModelTest {
         StartGameUseCase(games, testClock),
         exporter,
         ReviewPrompt(reviewStore, CountCompletedGamesUseCase(games), { launchedReviews++ }, testClock),
+        GetNewAchievementsUseCase(games),
     )
 
     private val reviewStore = object : ReviewPromptStore {
@@ -129,6 +135,20 @@ class SummaryViewModelTest {
         finishedGame()
 
         assertFalse((viewModel(finishedGame()).uiState.value as SummaryUiState.Ready).askReview)
+    }
+
+    @Test
+    fun theWinnerScreenAnnouncesWhatThisGameEarned() = runTest {
+        val ready = viewModel(finishedGame()).uiState.value as SummaryUiState.Ready
+
+        val omar = ready.newAchievements.filter { it.playerName == "Omar" }.map { it.achievement }
+        assertTrue(Achievement.FIRST_WIN in omar)
+        assertTrue(Achievement.KNOCKOUT in omar)
+        composeRule.setContent {
+            DominoTheme { SummaryContent(summary = ready, onClose = {}, onPlayAgain = {}, onNewGame = {}) }
+        }
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("🏅 New achievements"))
+        composeRule.onNodeWithText("First win").assertExists()
     }
 
     @Test

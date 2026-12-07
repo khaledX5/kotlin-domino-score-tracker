@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.khaledx5.dominoscore.domain.history.Achievement
+import io.github.khaledx5.dominoscore.domain.history.GetNewAchievementsUseCase
 import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.model.Outcome
 import io.github.khaledx5.dominoscore.domain.usecase.GetGameUseCase
@@ -52,8 +54,14 @@ sealed interface SummaryUiState {
         val shareFailed: Boolean = false,
         /** The moment to ask for a Google Play review has come: the screen opens the dialog once. */
         val askReview: Boolean = false,
+        /** What players earned in this very game, best player first. Empty when nobody earned anything. */
+        val newAchievements: List<NewAchievementUi> = emptyList(),
     ) : SummaryUiState
 }
+
+/** One player and the achievement they earned in the game just finished. */
+@Immutable
+data class NewAchievementUi(val playerName: String, val achievement: Achievement)
 
 /** Reads the finished game by the id in its route, so the screen comes back the same after a process death. */
 @HiltViewModel
@@ -64,6 +72,7 @@ class SummaryViewModel @Inject constructor(
     private val startGame: StartGameUseCase,
     private val exporter: ResultImageExporter,
     private val reviewPrompt: ReviewPrompt,
+    private val getNewAchievements: GetNewAchievementsUseCase,
 ) : ViewModel() {
 
     private val gameId = GameId(checkNotNull(savedStateHandle.get<Long>(GAME_ID_ARG)) { "The route has a game id" })
@@ -99,6 +108,7 @@ class SummaryViewModel @Inject constructor(
             replayTarget = snapshot.game.target.value,
             replayColors = snapshot.game.players.map { it.colorIndex },
             completedAt = snapshot.game.completedAt,
+            newAchievements = getNewAchievements(gameId).map { NewAchievementUi(it.name.value, it.achievement) },
         )
     }
 
