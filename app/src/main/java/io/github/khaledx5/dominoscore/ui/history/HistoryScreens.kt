@@ -63,6 +63,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onOpenGame: (gameId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPlayer: (profileId: Long, playerCount: Int) -> Unit = { _, _ -> },
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun HistoryScreen(
         onSelectPlayerCount = viewModel::selectPlayerCount,
         onSelectTab = viewModel::selectTab,
         onOpenGame = onOpenGame,
+        onOpenPlayer = onOpenPlayer,
         modifier = modifier,
     )
 }
@@ -89,6 +91,7 @@ fun HistoryContent(
     onOpenGame: (gameId: Long) -> Unit,
     modifier: Modifier = Modifier,
     onSelectTab: (HistoryTab) -> Unit = {},
+    onOpenPlayer: (profileId: Long, playerCount: Int) -> Unit = { _, _ -> },
 ) {
     ScreenScaffold(title = stringResource(R.string.history_title), onBack = onBack, modifier = modifier) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -119,6 +122,7 @@ fun HistoryContent(
                         HistoryTab.STATISTICS -> StatisticsList(
                             statistics = content.statistics,
                             playerCount = shown.playerCount,
+                            onOpenPlayer = { onOpenPlayer(it, shown.playerCount) },
                         )
                     }
                 }
@@ -365,7 +369,7 @@ private fun RoundCard(round: RoundRowUi, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -379,7 +383,7 @@ private fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ScreenScaffold(
+internal fun ScreenScaffold(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -407,7 +411,7 @@ private fun ScreenScaffold(
 }
 
 @Composable
-private fun Loading(padding: PaddingValues) {
+internal fun Loading(padding: PaddingValues) {
     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 

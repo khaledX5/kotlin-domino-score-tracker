@@ -74,7 +74,12 @@ private fun LeaderboardEntry.toUi() = LeaderboardRowUi(
 )
 
 @Composable
-internal fun StatisticsList(statistics: StatisticsUi, playerCount: Int, modifier: Modifier = Modifier) {
+internal fun StatisticsList(
+    statistics: StatisticsUi,
+    playerCount: Int,
+    modifier: Modifier = Modifier,
+    onOpenPlayer: (profileId: Long) -> Unit = {},
+) {
     if (statistics.totalGames == 0) {
         EmptyCategory(
             text = pluralStringResource(R.plurals.stats_empty_category, playerCount, playerCount),
@@ -109,7 +114,9 @@ internal fun StatisticsList(statistics: StatisticsUi, playerCount: Int, modifier
                 modifier = Modifier.padding(top = Spacing.s),
             )
         }
-        items(statistics.leaderboard, key = { it.profileId }) { row -> LeaderboardRow(row) }
+        items(statistics.leaderboard, key = { it.profileId }) { row ->
+            LeaderboardRow(row = row, onClick = { onOpenPlayer(row.profileId) })
+        }
     }
 }
 
@@ -135,11 +142,12 @@ private fun TotalCard(value: Int, label: String, modifier: Modifier = Modifier) 
     }
 }
 
-/** A medal (or the place number), the name with the wins, and the record in two short lines. */
+/** A medal (or the place number), the name with the wins, and the record in two short lines. A tap opens the card. */
 @Composable
-private fun LeaderboardRow(row: LeaderboardRowUi, modifier: Modifier = Modifier) {
+private fun LeaderboardRow(row: LeaderboardRowUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val gameColors = DominoThemeExtras.gameColors
     Card(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
@@ -204,7 +212,7 @@ private fun placeMark(row: LeaderboardRowUi): String = when (row.medal) {
 
 /** One decimal in the app language, so 103.7 reads as ١٠٣٫٧ in Arabic. */
 @Composable
-private fun rememberOneDecimal(value: BigDecimal): String {
+internal fun rememberOneDecimal(value: BigDecimal): String {
     val locale = LocalConfiguration.current.locales[0]
     return remember(value, locale) {
         NumberFormat.getNumberInstance(locale).apply {

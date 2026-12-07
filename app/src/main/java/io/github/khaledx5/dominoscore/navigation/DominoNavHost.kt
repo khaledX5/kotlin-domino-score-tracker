@@ -16,6 +16,7 @@ import io.github.khaledx5.dominoscore.ui.game.GameScreen
 import io.github.khaledx5.dominoscore.ui.game.MovesScreen
 import io.github.khaledx5.dominoscore.ui.history.GameDetailScreen
 import io.github.khaledx5.dominoscore.ui.history.HistoryScreen
+import io.github.khaledx5.dominoscore.ui.history.PlayerCardScreen
 import io.github.khaledx5.dominoscore.ui.home.HomeScreen
 import io.github.khaledx5.dominoscore.ui.results.RoundResultsScreen
 import io.github.khaledx5.dominoscore.ui.setup.SetupScreen
@@ -47,6 +48,9 @@ data object CreditsDestination
 /** The rounds of one past game. */
 @Serializable
 data class GameDetailDestination(val gameId: Long)
+
+@Serializable
+data class PlayerCardDestination(val profileId: Long, val playerCount: Int)
 
 /** The celebration and final rankings of a finished game. */
 @Serializable
@@ -80,7 +84,13 @@ fun DominoNavHost(modifier: Modifier = Modifier, navController: NavHostControlle
             HistoryScreen(
                 onBack = { navController.popBackStack() },
                 onOpenGame = { navController.navigate(GameDetailDestination(it)) },
+                onOpenPlayer = { profileId, playerCount ->
+                    navController.navigate(PlayerCardDestination(profileId, playerCount))
+                },
             )
+        }
+        composable<PlayerCardDestination> {
+            PlayerCardScreen(onBack = { navController.popBackStack() })
         }
         composable<GameDetailDestination> {
             GameDetailScreen(onBack = { navController.popBackStack() })

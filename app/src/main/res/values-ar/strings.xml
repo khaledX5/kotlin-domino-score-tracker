@@ -107,6 +107,24 @@
     <string name="stats_total_games">عدد الأدوار</string>
     <string name="stats_total_players">عدد اللاعيبة</string>
     <string name="stats_leaderboard">لوحة الصدارة</string>
+    <string name="player_card_title">اللاعب</string>
+    <plurals name="player_card_table">
+        <item quantity="zero">أدوار الـ %1$d لاعيبة</item>
+        <item quantity="one">أدوار اللاعب الواحد</item>
+        <item quantity="two">أدوار الاتنين لاعيبة</item>
+        <item quantity="few">أدوار الـ %1$d لاعيبة</item>
+        <item quantity="many">أدوار الـ %1$d لاعب</item>
+        <item quantity="other">أدوار الـ %1$d لاعب</item>
+    </plurals>
+    <string name="player_card_average">متوسط النقط</string>
+    <string name="player_card_best">أعلى سكور في الآخر</string>
+    <string name="player_card_streak">أطول سلسلة فوز</string>
+    <string name="player_card_penalty">أكبر خصم خده</string>
+    <string name="player_card_king">خلّص 👑 KING</string>
+    <string name="player_card_kooz">خلّص 🪣 KOOZ</string>
+    <string name="player_card_recent">آخر الأدوار</string>
+    <string name="player_card_win">كسب</string>
+    <string name="player_card_loss">خسر</string>
     <plurals name="stats_games">
         <item quantity="zero">%1$d دور</item>
         <item quantity="one">دور واحد</item>

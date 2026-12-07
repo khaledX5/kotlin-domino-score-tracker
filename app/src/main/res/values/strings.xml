@@ -89,6 +89,20 @@
     <string name="stats_total_games">Total games</string>
     <string name="stats_total_players">Total players</string>
     <string name="stats_leaderboard">Leaderboard</string>
+    <string name="player_card_title">Player</string>
+    <plurals name="player_card_table">
+        <item quantity="one">Games with %1$d player</item>
+        <item quantity="other">Games with %1$d players</item>
+    </plurals>
+    <string name="player_card_average">Average score</string>
+    <string name="player_card_best">Best final score</string>
+    <string name="player_card_streak">Longest win streak</string>
+    <string name="player_card_penalty">Biggest penalty</string>
+    <string name="player_card_king">Finished as 👑 KING</string>
+    <string name="player_card_kooz">Finished as 🪣 KOOZ</string>
+    <string name="player_card_recent">Last games</string>
+    <string name="player_card_win">Won</string>
+    <string name="player_card_loss">Lost</string>
     <plurals name="stats_games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
