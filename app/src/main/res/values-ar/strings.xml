@@ -107,6 +107,12 @@
     <string name="stats_total_games">عدد الأدوار</string>
     <string name="stats_total_players">عدد اللاعيبة</string>
     <string name="stats_leaderboard">لوحة الصدارة</string>
+    <string name="stats_period_all_time">كل الوقت</string>
+    <string name="stats_period_monthly">بالشهر</string>
+    <string name="stats_month_older">الشهر اللي قبله</string>
+    <string name="stats_month_newer">الشهر اللي بعده</string>
+    <string name="stats_month_king">👑 ملك الشهر</string>
+    <string name="stats_month_kooz">🪣 كوز الشهر</string>
     <string name="player_card_title">اللاعب</string>
     <plurals name="player_card_table">
         <item quantity="zero">أدوار الـ %1$d لاعيبة</item>

@@ -1,9 +1,12 @@
 package io.github.khaledx5.dominoscore.ui.history
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -22,6 +25,8 @@ import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
 import io.github.khaledx5.dominoscore.testing.testClock
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
 import java.math.BigDecimal
+import java.time.YearMonth
+import java.time.ZoneOffset
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -52,7 +57,8 @@ class HistoryTest {
         return gameId
     }
 
-    private fun historyViewModel() = HistoryViewModel(SavedStateHandle(), ObservePlayerCountHistoryUseCase(games))
+    private fun historyViewModel() =
+        HistoryViewModel(SavedStateHandle(), ObservePlayerCountHistoryUseCase(games), testClock, ZoneOffset.UTC)
 
     @Test
     fun startsOnTwoPlayersWithOnlyTheirCompletedGames() = runTest {
@@ -271,5 +277,61 @@ class HistoryTest {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Round 2"))
         composeRule.onNodeWithText("Round 2").assertIsDisplayed()
         composeRule.onNodeWithText("+25").assertIsDisplayed()
+    }
+
+    @Test
+    fun theMonthlyViewShowsThisMonthsKingAndKooz() = runTest {
+        playAndFinish()
+        val viewModel = historyViewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.selectStatsPeriod(StatsPeriod.MONTHLY)
+
+            val state = expectMostRecentItem()
+            val monthly = (state.content as HistoryContentState.Ready).monthly!!
+            assertEquals(StatsPeriod.MONTHLY, state.statsPeriod)
+            assertEquals(YearMonth.of(2026, 11), monthly.month)
+            assertEquals("Omar", monthly.kingName)
+            assertEquals("Mona", monthly.koozName)
+            assertEquals(null, monthly.olderMonth)
+            assertEquals(1, monthly.statistics.totalGames)
+        }
+    }
+
+    @Test
+    fun theMonthlyTabShowsTheMonthTheTitlesAndItsLeaderboard() {
+        val monthly = MonthlyUi(
+            month = YearMonth.of(2026, 12),
+            olderMonth = YearMonth.of(2026, 11),
+            newerMonth = null,
+            kingName = "Sara",
+            koozName = "Ali",
+            statistics = StatisticsUi(
+                totalGames = 2,
+                totalPlayers = 2,
+                leaderboard = listOf(LeaderboardRowUi(1, 1, Medal.GOLD, "Sara", 2, 2, 100, BigDecimal("90.0"), 2, 0)),
+            ),
+        )
+        var picked: YearMonth? = null
+        composeRule.setContent {
+            DominoTheme {
+                StatisticsList(
+                    statistics = monthly.statistics.copy(totalGames = 9),
+                    playerCount = 2,
+                    period = StatsPeriod.MONTHLY,
+                    monthly = monthly,
+                    onSelectMonth = { picked = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("December 2026").assertIsDisplayed()
+        // Sara is the king and first on the month leaderboard.
+        composeRule.onAllNodesWithText("Sara").assertCountEquals(2)
+        composeRule.onNodeWithText("Ali").assertIsDisplayed()
+        composeRule.onNodeWithText("👑 King of the month").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Previous month").performClick()
+        assertEquals(YearMonth.of(2026, 11), picked)
     }
 }

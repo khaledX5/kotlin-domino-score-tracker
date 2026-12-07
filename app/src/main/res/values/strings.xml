@@ -89,6 +89,13 @@
     <string name="stats_total_games">Total games</string>
     <string name="stats_total_players">Total players</string>
     <string name="stats_leaderboard">Leaderboard</string>
+    <string name="stats_period_all_time">All time</string>
+    <string name="stats_period_monthly">Monthly</string>
+    <string name="stats_month_older">Previous month</string>
+    <string name="stats_month_newer">Next month</string>
+    <string name="stats_month_king">👑 King of the month</string>
+    <string name="stats_month_kooz">🪣 KOOZ of the month</string>
+    <string name="stats_month_nobody" translatable="false">—</string>
     <string name="player_card_title">Player</string>
     <plurals name="player_card_table">
         <item quantity="one">Games with %1$d player</item>

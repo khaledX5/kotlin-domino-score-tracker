@@ -9,13 +9,18 @@ import io.github.khaledx5.dominoscore.domain.history.CompletedGame
 import io.github.khaledx5.dominoscore.domain.history.GetGameDetailUseCase
 import io.github.khaledx5.dominoscore.domain.history.ObservePlayerCountHistoryUseCase
 import io.github.khaledx5.dominoscore.domain.history.PlayerCountHistory
+import io.github.khaledx5.dominoscore.domain.history.months
+import io.github.khaledx5.dominoscore.domain.history.rankMonth
 import io.github.khaledx5.dominoscore.domain.model.Game
 import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.model.GameStatus
 import io.github.khaledx5.dominoscore.domain.rules.GameSnapshot
 import io.github.khaledx5.dominoscore.ui.components.StandingUi
 import io.github.khaledx5.dominoscore.ui.components.toStandings
+import java.time.Clock
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,8 +91,16 @@ sealed interface HistoryContentState {
     /** Before the first read of the selected category. */
     data object Loading : HistoryContentState
 
+    /** [monthly] is the selected month of this size, or null while it has no finished game at all. */
     @Immutable
-    data class Ready(val games: List<CompletedGameUi>, val statistics: StatisticsUi) : HistoryContentState
+    data class Ready(val games: List<CompletedGameUi>, val statistics: StatisticsUi, val monthly: MonthlyUi? = null) :
+        HistoryContentState
+}
+
+/** Statistics over every game of the size, or month by month. */
+enum class StatsPeriod {
+    ALL_TIME,
+    MONTHLY,
 }
 
 enum class HistoryTab {
@@ -104,6 +117,7 @@ data class HistoryUiState(
     val playerCount: Int = DEFAULT_PLAYER_COUNT,
     val tab: HistoryTab = HistoryTab.HISTORY,
     val content: HistoryContentState = HistoryContentState.Loading,
+    val statsPeriod: StatsPeriod = StatsPeriod.ALL_TIME,
 ) {
     companion object {
         val DEFAULT_PLAYER_COUNT = Game.PLAYER_COUNT.first
@@ -115,25 +129,56 @@ data class HistoryUiState(
 class HistoryViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeHistory: ObservePlayerCountHistoryUseCase,
+    private val clock: Clock,
+    private val zone: ZoneId,
 ) : ViewModel() {
 
     private val playerCount = savedStateHandle.getStateFlow(PLAYER_COUNT_KEY, HistoryUiState.DEFAULT_PLAYER_COUNT)
 
     private val tab = savedStateHandle.getStateFlow(TAB_KEY, HistoryTab.HISTORY)
 
+    private val statsPeriod = savedStateHandle.getStateFlow(STATS_PERIOD_KEY, StatsPeriod.ALL_TIME)
+
+    /** The month picked by the table, as "2026-12"; null means this month, or the latest one with games. */
+    private val pickedMonth = savedStateHandle.getStateFlow<String?>(MONTH_KEY, null)
+
     val uiState: StateFlow<HistoryUiState> = playerCount
         .flatMapLatest { count ->
             observeHistory(count)
-                .map<PlayerCountHistory, HistoryContentState> { history ->
-                    HistoryContentState.Ready(history.games.map { it.toUi() }, history.toStatisticsUi())
-                }
-                .onStart { emit(HistoryContentState.Loading) }
-                .map { content -> count to content }
+                .map<PlayerCountHistory, PlayerCountHistory?> { it }
+                .onStart { emit(null) }
+                .map { history -> count to history }
         }
-        .combine(tab) { (count, content), selectedTab ->
-            HistoryUiState(playerCount = count, tab = selectedTab, content = content)
+        .combine(combine(tab, statsPeriod, pickedMonth, ::Triple)) { (count, history), (selectedTab, period, month) ->
+            HistoryUiState(
+                playerCount = count,
+                tab = selectedTab,
+                statsPeriod = period,
+                content = history?.let { ready(it, month) } ?: HistoryContentState.Loading,
+            )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HistoryUiState())
+
+    private fun ready(history: PlayerCountHistory, picked: String?): HistoryContentState.Ready {
+        val months = history.months(zone)
+        val thisMonth = YearMonth.from(clock.instant().atZone(zone))
+        val shown = picked?.let(YearMonth::parse)?.takeIf { it in months }
+            ?: thisMonth.takeIf { it in months }
+            ?: months.firstOrNull()
+        return HistoryContentState.Ready(
+            games = history.games.map { it.toUi() },
+            statistics = history.toStatisticsUi(),
+            monthly = shown?.let { history.rankMonth(it, zone).toUi(months) },
+        )
+    }
+
+    fun selectStatsPeriod(period: StatsPeriod) {
+        savedStateHandle[STATS_PERIOD_KEY] = period
+    }
+
+    fun selectMonth(month: YearMonth) {
+        savedStateHandle[MONTH_KEY] = month.toString()
+    }
 
     fun selectPlayerCount(count: Int) {
         require(count in Game.PLAYER_COUNT) { "Unsupported player count $count" }
@@ -148,6 +193,8 @@ class HistoryViewModel @Inject constructor(
         const val STOP_TIMEOUT_MS = 5_000L
         const val PLAYER_COUNT_KEY = "playerCount"
         const val TAB_KEY = "tab"
+        const val STATS_PERIOD_KEY = "statsPeriod"
+        const val MONTH_KEY = "month"
     }
 }
 

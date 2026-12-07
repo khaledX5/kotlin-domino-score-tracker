@@ -35,6 +35,7 @@ import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
 import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.YearMonth
 
 /** Totals and the leaderboard of one table size. */
 @Immutable
@@ -79,6 +80,10 @@ internal fun StatisticsList(
     playerCount: Int,
     modifier: Modifier = Modifier,
     onOpenPlayer: (profileId: Long) -> Unit = {},
+    period: StatsPeriod = StatsPeriod.ALL_TIME,
+    monthly: MonthlyUi? = null,
+    onSelectPeriod: (StatsPeriod) -> Unit = {},
+    onSelectMonth: (YearMonth) -> Unit = {},
 ) {
     if (statistics.totalGames == 0) {
         EmptyCategory(
@@ -87,20 +92,27 @@ internal fun StatisticsList(
         )
         return
     }
+    val shownMonth = monthly?.takeIf { period == StatsPeriod.MONTHLY }
+    val shown = shownMonth?.statistics ?: statistics
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal, vertical = Spacing.s),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
+        item(key = "period") { StatsPeriodSelector(selected = period, onSelect = onSelectPeriod) }
+        if (shownMonth != null) {
+            item(key = "month") { MonthSwitcher(monthly = shownMonth, onSelectMonth = onSelectMonth) }
+            item(key = "monthTitles") { MonthTitles(monthly = shownMonth) }
+        }
         item(key = "totals") {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 TotalCard(
-                    value = statistics.totalGames,
+                    value = shown.totalGames,
                     label = stringResource(R.string.stats_total_games),
                     modifier = Modifier.weight(1f),
                 )
                 TotalCard(
-                    value = statistics.totalPlayers,
+                    value = shown.totalPlayers,
                     label = stringResource(R.string.stats_total_players),
                     modifier = Modifier.weight(1f),
                 )
@@ -114,7 +126,7 @@ internal fun StatisticsList(
                 modifier = Modifier.padding(top = Spacing.s),
             )
         }
-        items(statistics.leaderboard, key = { it.profileId }) { row ->
+        items(shown.leaderboard, key = { it.profileId }) { row ->
             LeaderboardRow(row = row, onClick = { onOpenPlayer(row.profileId) })
         }
     }

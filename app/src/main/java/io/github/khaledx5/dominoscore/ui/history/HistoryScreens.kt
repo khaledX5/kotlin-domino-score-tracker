@@ -54,6 +54,7 @@ import io.github.khaledx5.dominoscore.ui.theme.Motion
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
 import io.github.khaledx5.dominoscore.ui.theme.forNumbers
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -74,6 +75,8 @@ fun HistoryScreen(
         onSelectTab = viewModel::selectTab,
         onOpenGame = onOpenGame,
         onOpenPlayer = onOpenPlayer,
+        onSelectStatsPeriod = viewModel::selectStatsPeriod,
+        onSelectMonth = viewModel::selectMonth,
         modifier = modifier,
     )
 }
@@ -92,6 +95,8 @@ fun HistoryContent(
     modifier: Modifier = Modifier,
     onSelectTab: (HistoryTab) -> Unit = {},
     onOpenPlayer: (profileId: Long, playerCount: Int) -> Unit = { _, _ -> },
+    onSelectStatsPeriod: (StatsPeriod) -> Unit = {},
+    onSelectMonth: (YearMonth) -> Unit = {},
 ) {
     ScreenScaffold(title = stringResource(R.string.history_title), onBack = onBack, modifier = modifier) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -123,6 +128,10 @@ fun HistoryContent(
                             statistics = content.statistics,
                             playerCount = shown.playerCount,
                             onOpenPlayer = { onOpenPlayer(it, shown.playerCount) },
+                            period = shown.statsPeriod,
+                            monthly = content.monthly,
+                            onSelectPeriod = onSelectStatsPeriod,
+                            onSelectMonth = onSelectMonth,
                         )
                     }
                 }

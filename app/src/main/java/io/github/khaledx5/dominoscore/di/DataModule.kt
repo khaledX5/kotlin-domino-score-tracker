@@ -13,6 +13,7 @@ import io.github.khaledx5.dominoscore.data.local.DominoDatabase
 import io.github.khaledx5.dominoscore.domain.repository.GameRepository
 import io.github.khaledx5.dominoscore.domain.repository.PlayerMessageRepository
 import java.time.Clock
+import java.time.ZoneId
 import javax.inject.Singleton
 
 /** Wires the :data implementations to the :domain contracts. The rest of the app only sees the contracts. */
@@ -39,4 +40,8 @@ object DataModule {
     /** Timestamps are stored in UTC; screens format them in the device time zone. */
     @Provides
     fun provideClock(): Clock = Clock.systemUTC()
+
+    /** The phone's time zone: what "this month" means at the table. */
+    @Provides
+    fun provideZone(): ZoneId = ZoneId.systemDefault()
 }
