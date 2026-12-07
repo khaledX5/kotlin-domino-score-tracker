@@ -32,6 +32,7 @@ data class PlayerCardUi(
     val kingFinishes: Int,
     val koozFinishes: Int,
     val biggestPenalty: Int?,
+    val biggestAdd: Int?,
     val recentResults: List<Boolean>,
 )
 
@@ -49,6 +50,7 @@ internal fun PlayerCard.toUi() = PlayerCardUi(
     kingFinishes = statistics.kingFinishes,
     koozFinishes = statistics.koozFinishes,
     biggestPenalty = biggestPenalty,
+    biggestAdd = biggestAdd,
     recentResults = recentResults,
 )
 

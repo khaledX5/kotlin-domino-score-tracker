@@ -52,7 +52,7 @@ class PlayerCardTest {
             game(omar to 101, mona to 60),
         )
 
-        val card = playerCardFor(omar.id, history, biggestPenalty = 25)!!
+        val card = playerCardFor(omar.id, history, BiggestMoves(add = 40, penalty = 25))!!
 
         assertEquals(1, card.position)
         assertEquals(4, card.statistics.games)
@@ -60,6 +60,7 @@ class PlayerCardTest {
         assertEquals(130, card.bestScore)
         assertEquals(2, card.longestWinStreak)
         assertEquals(25, card.biggestPenalty)
+        assertEquals(40, card.biggestAdd)
         assertEquals(listOf(true, false, true, true), card.recentResults)
     }
 
@@ -67,7 +68,7 @@ class PlayerCardTest {
     fun onlyTheLastFiveResultsAreShown() {
         val history = history(*Array(7) { game(omar to 100, mona to 10) }, game(mona to 100, omar to 10))
 
-        val card = playerCardFor(omar.id, history, biggestPenalty = null)!!
+        val card = playerCardFor(omar.id, history, BiggestMoves())!!
 
         assertEquals(listOf(false, true, true, true, true), card.recentResults)
         assertEquals(7, card.longestWinStreak)
@@ -75,11 +76,11 @@ class PlayerCardTest {
 
     @Test
     fun someoneWhoNeverPlayedThisSizeHasNoCard() {
-        assertNull(playerCardFor(ali.id, history(game(omar to 110, mona to 40)), biggestPenalty = null))
+        assertNull(playerCardFor(ali.id, history(game(omar to 110, mona to 40)), BiggestMoves()))
     }
 
     @Test
-    fun theBiggestPenaltyComesFromTheScoreLogsOfThePersonsGames() = runTest {
+    fun theBiggestAddAndPenaltyComeFromTheScoreLogsOfThePersonsGames() = runTest {
         val games = FakeGameRepository()
         StartGameUseCase(games, fixedClock)(targetScore = 50, playerNames = listOf("Omar", "Mona"))
         val (first, second) = games.activeGame().players
@@ -87,12 +88,15 @@ class PlayerCardTest {
         record(first.id, PENALTY, 7)
         record(first.id, PENALTY, 12)
         record(second.id, PENALTY, 30)
-        record(first.id, ADD, 80)
+        record(second.id, ADD, 45)
+        record(first.id, ADD, 30)
+        record(first.id, ADD, 50)
         ConfirmWinnerUseCase(games, fixedClock)(first.id)
 
         val card = GetPlayerCardUseCase(games)(games.profileOf(first.id), playerCount = 2)!!
 
         assertEquals(12, card.biggestPenalty)
+        assertEquals(50, card.biggestAdd)
         assertEquals(1, card.statistics.wins)
         assertNull(GetPlayerCardUseCase(games)(games.profileOf(first.id), playerCount = 3))
     }

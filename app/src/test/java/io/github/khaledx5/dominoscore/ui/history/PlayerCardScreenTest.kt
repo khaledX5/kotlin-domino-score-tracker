@@ -64,6 +64,7 @@ class PlayerCardScreenTest {
         assertEquals(1, card.wins)
         assertEquals(61, card.bestScore)
         assertEquals(9, card.biggestPenalty)
+        assertEquals(70, card.biggestAdd)
         assertEquals(listOf(true), card.recentResults)
     }
 
@@ -90,6 +91,7 @@ class PlayerCardScreenTest {
             kingFinishes = 3,
             koozFinishes = 1,
             biggestPenalty = null,
+            biggestAdd = 45,
             recentResults = listOf(true, false),
         )
         composeRule.setContent { DominoTheme { PlayerCardContent(PlayerCardUiState.Ready(card), onBack = {}) } }
@@ -97,10 +99,11 @@ class PlayerCardScreenTest {
         composeRule.onNodeWithText("Sara").assertIsDisplayed()
         composeRule.onNodeWithText("Games with 3 players").assertIsDisplayed()
         composeRule.onNodeWithText("131").assertIsDisplayed()
-        composeRule.onNodeWithText("Longest win streak").assertIsDisplayed()
+        composeRule.onNodeWithText("+45").assertIsDisplayed()
         composeRule.onNodeWithText("—").assertIsDisplayed()
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Won"))
         composeRule.onNodeWithText("Won").assertExists()
+        composeRule.onNodeWithText("Longest win streak: 2").assertExists()
         composeRule.onNodeWithText("Lost").assertExists()
     }
 

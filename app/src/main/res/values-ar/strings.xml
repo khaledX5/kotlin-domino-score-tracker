@@ -118,7 +118,8 @@
     </plurals>
     <string name="player_card_average">متوسط النقط</string>
     <string name="player_card_best">أعلى سكور في الآخر</string>
-    <string name="player_card_streak">أطول سلسلة فوز</string>
+    <string name="player_card_streak">أطول سلسلة فوز: %1$d</string>
+    <string name="player_card_add">أكبر زيادة خدها</string>
     <string name="player_card_penalty">أكبر خصم خده</string>
     <string name="player_card_king">خلّص 👑 KING</string>
     <string name="player_card_kooz">خلّص 🪣 KOOZ</string>

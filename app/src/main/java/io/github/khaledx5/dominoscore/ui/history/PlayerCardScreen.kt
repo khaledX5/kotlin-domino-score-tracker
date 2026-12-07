@@ -59,7 +59,7 @@ fun PlayerCardContent(state: PlayerCardUiState, onBack: () -> Unit, modifier: Mo
             ) {
                 item(key = "headline") { Headline(state.card) }
                 item(key = "facts") { Facts(state.card) }
-                item(key = "recent") { RecentResults(state.card.recentResults) }
+                item(key = "recent") { RecentResults(state.card.recentResults, state.card.longestWinStreak) }
             }
         }
     }
@@ -98,7 +98,7 @@ private fun Facts(card: PlayerCardUi) {
     val facts = listOf(
         stringResource(R.string.player_card_average) to rememberOneDecimal(card.averageScore),
         stringResource(R.string.player_card_best) to card.bestScore.toString(),
-        stringResource(R.string.player_card_streak) to card.longestWinStreak.toString(),
+        stringResource(R.string.player_card_add) to (card.biggestAdd?.let { "+$it" } ?: "—"),
         stringResource(R.string.player_card_penalty) to (card.biggestPenalty?.let { "−$it" } ?: "—"),
         stringResource(R.string.player_card_king) to card.kingFinishes.toString(),
         stringResource(R.string.player_card_kooz) to card.koozFinishes.toString(),
@@ -132,12 +132,17 @@ private fun FactTile(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
-/** The last games as small chips, newest first: a win in teal, a loss in coral. */
+/** The last games as small chips, newest first (a win in teal, a loss in coral), and the longest win streak. */
 @Composable
-private fun RecentResults(results: List<Boolean>) {
+private fun RecentResults(results: List<Boolean>, longestWinStreak: Int) {
     val gameColors = DominoThemeExtras.gameColors
     SectionCard {
         Text(text = stringResource(R.string.player_card_recent), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.player_card_streak, longestWinStreak),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             results.forEach { won ->
                 Surface(
@@ -183,6 +188,7 @@ private fun PlayerCardPreview() {
                     kingFinishes = 8,
                     koozFinishes = 2,
                     biggestPenalty = 25,
+                    biggestAdd = 40,
                     recentResults = listOf(true, true, false, true, false),
                 ),
             ),

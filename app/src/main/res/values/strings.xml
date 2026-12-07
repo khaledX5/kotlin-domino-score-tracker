@@ -96,7 +96,8 @@
     </plurals>
     <string name="player_card_average">Average score</string>
     <string name="player_card_best">Best final score</string>
-    <string name="player_card_streak">Longest win streak</string>
+    <string name="player_card_streak">Longest win streak: %1$d</string>
+    <string name="player_card_add">Biggest add</string>
     <string name="player_card_penalty">Biggest penalty</string>
     <string name="player_card_king">Finished as 👑 KING</string>
     <string name="player_card_kooz">Finished as 🪣 KOOZ</string>
