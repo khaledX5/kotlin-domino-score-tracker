@@ -232,6 +232,8 @@
     <string name="settings_crickets_hint">Shows 🦗 in the game; each tap plays it once</string>
     <string name="settings_winner_music">Winner music</string>
     <string name="settings_winner_music_hint">Plays after you confirm the winner</string>
+    <string name="settings_winner_tune_allah_ya_biladna">Allah ya biladna Allah</string>
+    <string name="settings_winner_tune_world_champion">My son, the world champion</string>
     <string name="settings_volume">Music volume</string>
     <string name="settings_game_sounds">Game sounds</string>
     <string name="settings_event_sounds">Event sounds</string>

@@ -1,6 +1,7 @@
 package io.github.khaledx5.dominoscore.ui.settings
 
 import io.github.khaledx5.dominoscore.audio.MusicSettings
+import io.github.khaledx5.dominoscore.audio.WinnerTune
 import io.github.khaledx5.dominoscore.testing.FakeMusicSettingsStore
 import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.Flow
@@ -73,9 +74,16 @@ class SettingsViewModelTest {
         viewModel.setWinnerMusicEnabled(false)
         viewModel.setMusicVolume(0.4f)
         viewModel.setCricketsEnabled(false)
+        viewModel.selectWinnerTune(WinnerTune.WORLD_CHAMPION)
 
         assertEquals(
-            MusicSettings(gameplayEnabled = false, winnerEnabled = false, volume = 0.4f, cricketsEnabled = false),
+            MusicSettings(
+                gameplayEnabled = false,
+                winnerEnabled = false,
+                volume = 0.4f,
+                cricketsEnabled = false,
+                winnerTune = WinnerTune.WORLD_CHAMPION,
+            ),
             store.settings.value,
         )
     }

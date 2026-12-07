@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.khaledx5.dominoscore.audio.MusicSettings
 import io.github.khaledx5.dominoscore.audio.MusicSettingsStore
+import io.github.khaledx5.dominoscore.audio.WinnerTune
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,6 +50,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setMusicVolume(volume: Float) {
         viewModelScope.launch { musicSettingsStore.setVolume(volume) }
+    }
+
+    fun selectWinnerTune(tune: WinnerTune) {
+        viewModelScope.launch { musicSettingsStore.setWinnerTune(tune) }
     }
 
     fun setCricketsEnabled(enabled: Boolean) {
