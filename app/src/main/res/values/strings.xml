@@ -57,6 +57,7 @@
     <string name="share_result">Share result</string>
     <string name="share_chooser_title">Share the result</string>
     <string name="share_failed">Could not create the image. Try again.</string>
+    <string name="share_store_line">Get it on Google Play</string>
     <string name="share_target">Target %1$d</string>
     <string name="rename_action">Rename</string>
     <string name="game_change_players">Change players</string>

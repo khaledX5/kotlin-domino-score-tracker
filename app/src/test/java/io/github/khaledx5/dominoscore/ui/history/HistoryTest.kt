@@ -348,7 +348,20 @@ class HistoryTest {
         playAndFinish()
         val viewModel = historyViewModel()
         val card =
-            MonthCard("BRAND", "November 2026", "sub", "king", "Omar", "kooz", "Mona", emptyList(), null, "", false)
+            MonthCard(
+                brand = "BRAND",
+                month = "November 2026",
+                subtitle = "sub",
+                kingLabel = "king",
+                kingName = "Omar",
+                koozLabel = "kooz",
+                koozName = "Mona",
+                rows = emptyList(),
+                moreLine = null,
+                footer = "",
+                storeLine = "store",
+                rtl = false,
+            )
 
         viewModel.uiState.test {
             expectMostRecentItem()

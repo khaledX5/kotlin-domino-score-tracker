@@ -58,6 +58,7 @@
     <string name="summary_final_ranking">الترتيب النهائي</string>
     <string name="summary_play_again">العبوا تاني</string>
     <string name="share_result">شارك النتيجة</string>
+    <string name="share_store_line">حمّلها من Google Play</string>
     <string name="share_chooser_title">شارك النتيجة</string>
     <string name="share_failed">معرفناش نعمل الصورة. جرّب تاني.</string>
     <string name="share_target">النقاط المستهدفة %1$d</string>

@@ -29,6 +29,8 @@ data class ResultCard(
     val scoreLine: String,
     val rows: List<ResultCardRow>,
     val footer: String,
+    /** "Get it on Google Play" in the app language, printed beside the QR code. */
+    val storeLine: String,
     /** True for Arabic: the rows are mirrored so the mark sits on the right. */
     val rtl: Boolean,
 )

@@ -43,6 +43,7 @@ class PngResultImageExporterTest {
             )
         },
         footer = "Nov 16, 2026 · Target 150",
+        storeLine = "Get it on Google Play",
         rtl = rtl,
     )
 

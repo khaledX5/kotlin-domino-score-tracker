@@ -23,5 +23,7 @@ data class MonthCard(
     val rows: List<MonthCardRow>,
     val moreLine: String?,
     val footer: String,
+    /** "Get it on Google Play" in the app language, printed beside the QR code. */
+    val storeLine: String,
     val rtl: Boolean,
 )

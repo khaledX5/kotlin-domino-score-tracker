@@ -14,7 +14,8 @@ import io.github.khaledx5.dominoscore.ui.theme.MidnightTeal
 
 /**
  * Draws the result image (1080 x 1350, the 4:5 size chat apps and stories show uncropped) in the
- * Midnight Teal colors: brand, trophy, winner and score, then the final ranking with KING and KOOZ.
+ * Midnight Teal colors: brand, trophy, winner and score, the final ranking with KING and KOOZ, then
+ * the Google Play strip.
  * Plain Canvas drawing, so it needs no window and runs on a background thread.
  */
 class ResultCardRenderer(private val regular: Typeface, private val bold: Typeface) {
@@ -25,19 +26,19 @@ class ResultCardRenderer(private val regular: Typeface, private val bold: Typefa
         canvas.drawColor(NAVY)
         drawHeader(canvas, card)
         drawRanking(canvas, card)
-        drawCentered(canvas, card.footer, y = HEIGHT - MARGIN, paint = text(regular, FOOTER_SIZE, MUTED))
+        StoreStrip(regular, bold).draw(canvas, WIDTH, HEIGHT, card.storeLine, card.footer, card.rtl)
         return bitmap
     }
 
     private fun drawHeader(canvas: Canvas, card: ResultCard) {
-        drawCentered(canvas, card.brand, y = 120f, paint = text(bold, BRAND_SIZE, MINT).apply { letterSpacing = 0.08f })
-        drawCentered(canvas, card.trophy, y = 300f, paint = text(regular, TROPHY_SIZE, WHITE))
-        drawCentered(canvas, card.winnerLine, y = 420f, paint = text(bold, WINNER_SIZE, WHITE))
-        drawCentered(canvas, card.scoreLine, y = 495f, paint = text(bold, SCORE_LINE_SIZE, GOLD))
+        drawCentered(canvas, card.brand, y = 100f, paint = text(bold, BRAND_SIZE, MINT).apply { letterSpacing = 0.08f })
+        drawCentered(canvas, card.trophy, y = 265f, paint = text(regular, TROPHY_SIZE, WHITE))
+        drawCentered(canvas, card.winnerLine, y = 380f, paint = text(bold, WINNER_SIZE, WHITE))
+        drawCentered(canvas, card.scoreLine, y = 450f, paint = text(bold, SCORE_LINE_SIZE, GOLD))
     }
 
     private fun drawRanking(canvas: Canvas, card: ResultCard) {
-        val panelTop = 560f
+        val panelTop = PANEL_TOP
         val panel = RectF(MARGIN, panelTop, WIDTH - MARGIN, panelTop + PANEL_PADDING * 2 + card.rows.size * ROW_HEIGHT)
         canvas.drawRoundRect(panel, PANEL_RADIUS, PANEL_RADIUS, fill(SLATE))
         card.rows.forEachIndexed { index, row ->
@@ -146,7 +147,10 @@ class ResultCardRenderer(private val regular: Typeface, private val bold: Typefa
         private const val MARGIN = 72f
         private const val PANEL_PADDING = 28f
         private const val PANEL_RADIUS = 40f
-        private const val ROW_HEIGHT = 150f
+        private const val PANEL_TOP = 505f
+
+        /** Four rows still end above the store strip: 505 + 2 x 28 + 4 x 140 = 1121. */
+        private const val ROW_HEIGHT = 140f
         private const val ROW_GAP = 12f
         private const val ROW_RADIUS = 28f
         private const val ROW_PADDING = 28f
@@ -162,7 +166,6 @@ class ResultCardRenderer(private val regular: Typeface, private val bold: Typefa
         private const val PILL_TEXT_SIZE = 28f
         private const val PILL_HEIGHT = 44f
         private const val PILL_PADDING = 18f
-        private const val FOOTER_SIZE = 30f
 
         private val NAVY = MidnightTeal.MidnightNavy.toArgb()
         private val SLATE = MidnightTeal.DeepSlate.toArgb()

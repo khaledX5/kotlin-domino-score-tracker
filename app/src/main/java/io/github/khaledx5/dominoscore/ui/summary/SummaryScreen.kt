@@ -324,6 +324,7 @@ private fun rememberResultCard(summary: SummaryUiState.Ready): ResultCard {
         scoreLine = pluralStringResource(R.plurals.points_value, summary.winner.score, summary.winner.score),
         rows = rows,
         footer = listOfNotNull(date, target).joinToString(separator = stringResource(R.string.history_facts_separator)),
+        storeLine = stringResource(R.string.share_store_line),
         rtl = rtl,
     )
 }

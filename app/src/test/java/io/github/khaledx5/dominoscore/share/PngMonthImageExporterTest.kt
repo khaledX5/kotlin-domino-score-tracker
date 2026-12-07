@@ -35,6 +35,7 @@ class PngMonthImageExporterTest {
             null
         },
         footer = "Keep score of every domino game",
+        storeLine = "Get it on Google Play",
         rtl = rtl,
     )
 

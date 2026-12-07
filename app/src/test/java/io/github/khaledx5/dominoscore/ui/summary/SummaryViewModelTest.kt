@@ -223,13 +223,14 @@ class SummaryViewModelTest {
         assertEquals(listOf("👑", "🪣"), card.rows.map { it.mark })
         assertEquals(listOf(CardTitle.KING, CardTitle.KOOZ), card.rows.map { it.title })
         assertEquals(false, card.rtl)
+        assertEquals("Get it on Google Play", card.storeLine)
         assertEquals(File("result.png"), (viewModel.uiState.value as SummaryUiState.Ready).pendingShare)
     }
 
     @Test
     fun aHandledShareClearsTheFileAndAFailedOneSaysSo() = runTest {
         val viewModel = viewModel(finishedGame())
-        val card = ResultCard("", "", "", "", emptyList(), "", rtl = false)
+        val card = ResultCard("", "", "", "", emptyList(), "", storeLine = "", rtl = false)
 
         viewModel.share(card)
         viewModel.onShareHandled()

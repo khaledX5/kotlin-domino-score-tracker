@@ -219,6 +219,7 @@ internal fun rememberMonthCard(monthly: MonthlyUi, playerCount: Int): MonthCard 
         rows = rows,
         moreLine = if (hidden > 0) pluralStringResource(R.plurals.month_share_more, hidden, hidden) else null,
         footer = stringResource(R.string.home_tagline),
+        storeLine = stringResource(R.string.share_store_line),
         rtl = rtl,
     )
 }

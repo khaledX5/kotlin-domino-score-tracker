@@ -26,7 +26,7 @@ class MonthCardRenderer(private val regular: Typeface, private val bold: Typefac
         center(canvas, card.subtitle, y = 278f, paint = text(regular, SUBTITLE_SIZE, MUTED))
         drawTitles(canvas, card)
         drawLeaderboard(canvas, card)
-        center(canvas, card.footer, y = HEIGHT - MARGIN, paint = text(regular, FOOTER_SIZE, MUTED))
+        StoreStrip(regular, bold).draw(canvas, WIDTH, HEIGHT, card.storeLine, card.footer, card.rtl)
         return bitmap
     }
 
@@ -49,7 +49,7 @@ class MonthCardRenderer(private val regular: Typeface, private val bold: Typefac
 
     private fun drawLeaderboard(canvas: Canvas, card: MonthCard) {
         val rows = card.rows.take(MAX_ROWS)
-        val bottomLimit = HEIGHT - MARGIN - FOOTER_SPACE - if (card.moreLine != null) MORE_SPACE else 0f
+        val bottomLimit = HEIGHT - StoreStrip.HEIGHT - if (card.moreLine != null) MORE_SPACE else 0f
         val panel = RectF(MARGIN, LEADERBOARD_TOP, WIDTH - MARGIN, bottomLimit)
         val rowHeight = minOf(MAX_ROW_HEIGHT, (panel.height() - PANEL_PADDING * 2) / rows.size.coerceAtLeast(1))
         panel.bottom = panel.top + PANEL_PADDING * 2 + rowHeight * rows.size
@@ -144,7 +144,6 @@ class MonthCardRenderer(private val regular: Typeface, private val bold: Typefac
         private const val ROW_PADDING = 26f
         private const val MARK_COLUMN = 86f
         private const val WINS_COLUMN = 150f
-        private const val FOOTER_SPACE = 64f
         private const val MORE_SPACE = 70f
         private const val BRAND_SIZE = 34f
         private const val MONTH_SIZE = 70f
@@ -155,7 +154,6 @@ class MonthCardRenderer(private val regular: Typeface, private val bold: Typefac
         private const val NAME_SIZE = 42f
         private const val DETAILS_SIZE = 28f
         private const val WINS_SIZE = 46f
-        private const val FOOTER_SIZE = 30f
 
         private val NAVY = MidnightTeal.MidnightNavy.toArgb()
         private val SLATE = MidnightTeal.DeepSlate.toArgb()
