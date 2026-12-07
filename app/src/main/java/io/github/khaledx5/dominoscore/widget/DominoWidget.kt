@@ -20,9 +20,10 @@ import kotlinx.coroutines.flow.first
 class DominoWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val states = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
-            .widgetStateSource()
-            .observe()
+        val entryPoint = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
+        // A widget was just added or redrawn: from now on every score redraws it too.
+        entryPoint.widgetRefresher().start()
+        val states = entryPoint.widgetStateSource().observe()
         val first = states.first()
         provideContent {
             val state by states.collectAsState(initial = first)
@@ -41,4 +42,6 @@ class DominoWidgetReceiver : GlanceAppWidgetReceiver() {
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun widgetStateSource(): WidgetStateSource
+
+    fun widgetRefresher(): WidgetRefresher
 }
