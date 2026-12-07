@@ -31,6 +31,7 @@ import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.domain.history.LeaderboardEntry
 import io.github.khaledx5.dominoscore.domain.history.Medal
 import io.github.khaledx5.dominoscore.domain.history.PlayerCountHistory
+import io.github.khaledx5.dominoscore.share.MonthCard
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
 import java.math.BigDecimal
@@ -84,6 +85,8 @@ internal fun StatisticsList(
     monthly: MonthlyUi? = null,
     onSelectPeriod: (StatsPeriod) -> Unit = {},
     onSelectMonth: (YearMonth) -> Unit = {},
+    onShareMonth: (MonthCard) -> Unit = {},
+    isSharingMonth: Boolean = false,
 ) {
     if (statistics.totalGames == 0) {
         EmptyCategory(
@@ -103,6 +106,10 @@ internal fun StatisticsList(
         if (shownMonth != null) {
             item(key = "month") { MonthSwitcher(monthly = shownMonth, onSelectMonth = onSelectMonth) }
             item(key = "monthTitles") { MonthTitles(monthly = shownMonth) }
+            item(key = "monthShare") {
+                val card = rememberMonthCard(shownMonth, playerCount)
+                MonthShareButton(enabled = !isSharingMonth, onClick = { onShareMonth(card) })
+            }
         }
         item(key = "totals") {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -215,7 +222,7 @@ private fun LeaderboardRow(row: LeaderboardRowUi, onClick: () -> Unit, modifier:
 }
 
 @Composable
-private fun placeMark(row: LeaderboardRowUi): String = when (row.medal) {
+internal fun placeMark(row: LeaderboardRowUi): String = when (row.medal) {
     Medal.GOLD -> stringResource(R.string.stats_medal_gold)
     Medal.SILVER -> stringResource(R.string.stats_medal_silver)
     Medal.BRONZE -> stringResource(R.string.stats_medal_bronze)

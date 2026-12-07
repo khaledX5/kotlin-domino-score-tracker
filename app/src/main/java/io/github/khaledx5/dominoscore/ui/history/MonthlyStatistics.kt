@@ -3,13 +3,16 @@ package io.github.khaledx5.dominoscore.ui.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -20,12 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.domain.history.MonthlyRanking
+import io.github.khaledx5.dominoscore.share.MonthCard
+import io.github.khaledx5.dominoscore.share.MonthCardRenderer
+import io.github.khaledx5.dominoscore.share.MonthCardRow
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
 import java.time.YearMonth
@@ -166,4 +175,50 @@ private fun MonthTitle(label: String, name: String?, modifier: Modifier = Modifi
 private fun rememberMonthLabel(month: YearMonth): String {
     val locale = LocalConfiguration.current.locales[0]
     return remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)) }
+}
+
+/** "Share this month": the month as one image, for the table's chat group. */
+@Composable
+internal fun MonthShareButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth()) {
+        Icon(painter = painterResource(R.drawable.ic_share), contentDescription = null)
+        Spacer(Modifier.width(Spacing.s))
+        Text(stringResource(R.string.month_share))
+    }
+}
+
+/** Builds the month image from string resources, so the renderer never decides any wording. */
+@Composable
+internal fun rememberMonthCard(monthly: MonthlyUi, playerCount: Int): MonthCard {
+    val locale = LocalConfiguration.current.locales[0]
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val separator = stringResource(R.string.history_facts_separator)
+    val games = monthly.statistics.totalGames
+    val shown = monthly.statistics.leaderboard.take(MonthCardRenderer.MAX_ROWS)
+    val hidden = monthly.statistics.leaderboard.size - shown.size
+    val rows = shown.map { row ->
+        MonthCardRow(
+            mark = placeMark(row),
+            name = row.name,
+            wins = stringResource(R.string.stats_wins, row.wins),
+            details = pluralStringResource(R.plurals.stats_games, row.games, row.games) + separator +
+                stringResource(R.string.stats_win_rate, row.winRatePercent) + separator +
+                stringResource(R.string.stats_titles, row.kingFinishes, row.koozFinishes),
+            isFirst = row.position == 1,
+        )
+    }
+    return MonthCard(
+        brand = stringResource(R.string.app_name).uppercase(locale),
+        month = rememberMonthLabel(monthly.month),
+        subtitle = pluralStringResource(R.plurals.player_card_table, playerCount, playerCount) + separator +
+            pluralStringResource(R.plurals.stats_games, games, games),
+        kingLabel = stringResource(R.string.stats_month_king),
+        kingName = monthly.kingName ?: stringResource(R.string.stats_month_nobody),
+        koozLabel = stringResource(R.string.stats_month_kooz),
+        koozName = monthly.koozName ?: stringResource(R.string.stats_month_nobody),
+        rows = rows,
+        moreLine = if (hidden > 0) pluralStringResource(R.plurals.month_share_more, hidden, hidden) else null,
+        footer = stringResource(R.string.home_tagline),
+        rtl = rtl,
+    )
 }

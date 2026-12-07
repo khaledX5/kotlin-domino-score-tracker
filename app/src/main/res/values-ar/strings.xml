@@ -107,6 +107,16 @@
     <string name="stats_total_games">عدد الأدوار</string>
     <string name="stats_total_players">عدد اللاعيبة</string>
     <string name="stats_leaderboard">لوحة الصدارة</string>
+    <string name="month_share">شير ترتيب الشهر</string>
+    <string name="month_share_chooser_title">شارك ترتيب الشهر</string>
+    <plurals name="month_share_more">
+        <item quantity="zero">و%1$d لاعيبة كمان</item>
+        <item quantity="one">ولاعب واحد كمان</item>
+        <item quantity="two">ولاعبين كمان</item>
+        <item quantity="few">و%1$d لاعيبة كمان</item>
+        <item quantity="many">و%1$d لاعب كمان</item>
+        <item quantity="other">و%1$d لاعب كمان</item>
+    </plurals>
     <string name="stats_period_all_time">كل الوقت</string>
     <string name="stats_period_monthly">بالشهر</string>
     <string name="stats_month_older">الشهر اللي قبله</string>

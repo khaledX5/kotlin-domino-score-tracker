@@ -89,6 +89,12 @@
     <string name="stats_total_games">Total games</string>
     <string name="stats_total_players">Total players</string>
     <string name="stats_leaderboard">Leaderboard</string>
+    <string name="month_share">Share this month</string>
+    <string name="month_share_chooser_title">Share the month</string>
+    <plurals name="month_share_more">
+        <item quantity="one">+%1$d more player</item>
+        <item quantity="other">+%1$d more players</item>
+    </plurals>
     <string name="stats_period_all_time">All time</string>
     <string name="stats_period_monthly">Monthly</string>
     <string name="stats_month_older">Previous month</string>

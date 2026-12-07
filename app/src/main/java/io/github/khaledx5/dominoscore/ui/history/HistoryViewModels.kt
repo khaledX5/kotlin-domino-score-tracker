@@ -15,8 +15,12 @@ import io.github.khaledx5.dominoscore.domain.model.Game
 import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.model.GameStatus
 import io.github.khaledx5.dominoscore.domain.rules.GameSnapshot
+import io.github.khaledx5.dominoscore.share.MonthCard
+import io.github.khaledx5.dominoscore.share.MonthImageExporter
 import io.github.khaledx5.dominoscore.ui.components.StandingUi
 import io.github.khaledx5.dominoscore.ui.components.toStandings
+import java.io.File
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.YearMonth
@@ -97,6 +101,10 @@ sealed interface HistoryContentState {
         HistoryContentState
 }
 
+/** The month image on its way to the share sheet: being drawn, ready to hand over, or failed. */
+@Immutable
+data class MonthShareUi(val isSharing: Boolean = false, val pending: File? = null, val failed: Boolean = false)
+
 /** Statistics over every game of the size, or month by month. */
 enum class StatsPeriod {
     ALL_TIME,
@@ -118,6 +126,7 @@ data class HistoryUiState(
     val tab: HistoryTab = HistoryTab.HISTORY,
     val content: HistoryContentState = HistoryContentState.Loading,
     val statsPeriod: StatsPeriod = StatsPeriod.ALL_TIME,
+    val monthShare: MonthShareUi = MonthShareUi(),
 ) {
     companion object {
         val DEFAULT_PLAYER_COUNT = Game.PLAYER_COUNT.first
@@ -131,7 +140,10 @@ class HistoryViewModel @Inject constructor(
     observeHistory: ObservePlayerCountHistoryUseCase,
     private val clock: Clock,
     private val zone: ZoneId,
+    private val monthExporter: MonthImageExporter,
 ) : ViewModel() {
+
+    private val monthShare = MutableStateFlow(MonthShareUi())
 
     private val playerCount = savedStateHandle.getStateFlow(PLAYER_COUNT_KEY, HistoryUiState.DEFAULT_PLAYER_COUNT)
 
@@ -149,12 +161,13 @@ class HistoryViewModel @Inject constructor(
                 .onStart { emit(null) }
                 .map { history -> count to history }
         }
-        .combine(combine(tab, statsPeriod, pickedMonth, ::Triple)) { (count, history), (selectedTab, period, month) ->
+        .combine(combine(tab, statsPeriod, pickedMonth, monthShare, ::Selection)) { (count, history), selection ->
             HistoryUiState(
                 playerCount = count,
-                tab = selectedTab,
-                statsPeriod = period,
-                content = history?.let { ready(it, month) } ?: HistoryContentState.Loading,
+                tab = selection.tab,
+                statsPeriod = selection.period,
+                content = history?.let { ready(it, selection.month) } ?: HistoryContentState.Loading,
+                monthShare = selection.share,
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HistoryUiState())
@@ -179,6 +192,33 @@ class HistoryViewModel @Inject constructor(
     fun selectMonth(month: YearMonth) {
         savedStateHandle[MONTH_KEY] = month.toString()
     }
+
+    /** Draws [card] off the main thread; the screen opens the share sheet once the file is ready. */
+    fun shareMonth(card: MonthCard) {
+        if (monthShare.value.isSharing) return
+        monthShare.value = MonthShareUi(isSharing = true)
+        viewModelScope.launch {
+            val file = try {
+                monthExporter.export(card)
+            } catch (_: IOException) {
+                // A full disk is the realistic cause; the screen says the image could not be made.
+                null
+            }
+            monthShare.value = MonthShareUi(pending = file, failed = file == null)
+        }
+    }
+
+    fun onMonthShareHandled() {
+        monthShare.value = MonthShareUi()
+    }
+
+    /** What the table picked on this screen, besides the table size. */
+    private data class Selection(
+        val tab: HistoryTab,
+        val period: StatsPeriod,
+        val month: String?,
+        val share: MonthShareUi,
+    )
 
     fun selectPlayerCount(count: Int) {
         require(count in Game.PLAYER_COUNT) { "Unsupported player count $count" }

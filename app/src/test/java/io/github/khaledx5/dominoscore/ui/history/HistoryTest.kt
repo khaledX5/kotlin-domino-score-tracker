@@ -1,6 +1,5 @@
 package io.github.khaledx5.dominoscore.ui.history
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -21,9 +20,11 @@ import io.github.khaledx5.dominoscore.domain.usecase.ConfirmWinnerUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.EndRoundUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.share.MonthCard
 import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
 import io.github.khaledx5.dominoscore.testing.testClock
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
+import java.io.File
 import java.math.BigDecimal
 import java.time.YearMonth
 import java.time.ZoneOffset
@@ -57,8 +58,15 @@ class HistoryTest {
         return gameId
     }
 
-    private fun historyViewModel() =
-        HistoryViewModel(SavedStateHandle(), ObservePlayerCountHistoryUseCase(games), testClock, ZoneOffset.UTC)
+    private fun historyViewModel() = HistoryViewModel(
+        SavedStateHandle(),
+        ObservePlayerCountHistoryUseCase(games),
+        testClock,
+        ZoneOffset.UTC,
+        { card -> File("month.png").also { sharedMonths += card } },
+    )
+
+    private val sharedMonths = mutableListOf<MonthCard>()
 
     @Test
     fun startsOnTwoPlayersWithOnlyTheirCompletedGames() = runTest {
@@ -327,11 +335,70 @@ class HistoryTest {
         }
 
         composeRule.onNodeWithText("December 2026").assertIsDisplayed()
-        // Sara is the king and first on the month leaderboard.
-        composeRule.onAllNodesWithText("Sara").assertCountEquals(2)
+        // Sara is the king (and first on the month leaderboard further down).
+        composeRule.onAllNodesWithText("Sara")[0].assertIsDisplayed()
         composeRule.onNodeWithText("Ali").assertIsDisplayed()
         composeRule.onNodeWithText("👑 King of the month").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Previous month").performClick()
         assertEquals(YearMonth.of(2026, 11), picked)
+    }
+
+    @Test
+    fun sharingTheMonthDrawsTheImageAndHandsItOverOnce() = runTest {
+        playAndFinish()
+        val viewModel = historyViewModel()
+        val card =
+            MonthCard("BRAND", "November 2026", "sub", "king", "Omar", "kooz", "Mona", emptyList(), null, "", false)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.shareMonth(card)
+
+            assertEquals(File("month.png"), expectMostRecentItem().monthShare.pending)
+            assertEquals(listOf(card), sharedMonths)
+            viewModel.onMonthShareHandled()
+            assertEquals(MonthShareUi(), expectMostRecentItem().monthShare)
+        }
+    }
+
+    @Test
+    fun theShareButtonBuildsTheMonthImageFromTheScreen() {
+        val monthly = MonthlyUi(
+            month = YearMonth.of(2026, 12),
+            olderMonth = null,
+            newerMonth = null,
+            kingName = "Sara",
+            koozName = "Ali",
+            statistics = StatisticsUi(
+                totalGames = 2,
+                totalPlayers = 2,
+                leaderboard = listOf(
+                    LeaderboardRowUi(1, 1, Medal.GOLD, "Sara", 2, 2, 100, BigDecimal("90.0"), 2, 0),
+                    LeaderboardRowUi(2, 2, Medal.SILVER, "Ali", 0, 2, 0, BigDecimal("40.0"), 0, 2),
+                ),
+            ),
+        )
+        var shared: MonthCard? = null
+        composeRule.setContent {
+            DominoTheme {
+                StatisticsList(
+                    statistics = monthly.statistics,
+                    playerCount = 2,
+                    period = StatsPeriod.MONTHLY,
+                    monthly = monthly,
+                    onShareMonth = { shared = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Share this month").performClick()
+
+        val card = shared!!
+        assertEquals("December 2026", card.month)
+        assertEquals("Sara", card.kingName)
+        assertEquals("Ali", card.koozName)
+        assertEquals(listOf("Sara", "Ali"), card.rows.map { it.name })
+        assertEquals(listOf(true, false), card.rows.map { it.isFirst })
+        assertEquals(null, card.moreLine)
     }
 }

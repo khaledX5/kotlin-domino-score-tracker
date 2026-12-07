@@ -1,5 +1,6 @@
 package io.github.khaledx5.dominoscore.ui.history
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -39,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +50,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.domain.model.Game
+import io.github.khaledx5.dominoscore.share.MonthCard
+import io.github.khaledx5.dominoscore.share.shareImageIntent
 import io.github.khaledx5.dominoscore.ui.components.StandingRow
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Motion
@@ -68,6 +72,20 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val chooserTitle = stringResource(R.string.month_share_chooser_title)
+    val failedMessage = stringResource(R.string.share_failed)
+    LaunchedEffect(state.monthShare) {
+        val share = state.monthShare
+        if (share.pending != null) {
+            context.startActivity(shareImageIntent(context, share.pending, chooserTitle))
+            viewModel.onMonthShareHandled()
+        }
+        if (share.failed) {
+            Toast.makeText(context, failedMessage, Toast.LENGTH_SHORT).show()
+            viewModel.onMonthShareHandled()
+        }
+    }
     HistoryContent(
         state = state,
         onBack = onBack,
@@ -77,6 +95,7 @@ fun HistoryScreen(
         onOpenPlayer = onOpenPlayer,
         onSelectStatsPeriod = viewModel::selectStatsPeriod,
         onSelectMonth = viewModel::selectMonth,
+        onShareMonth = viewModel::shareMonth,
         modifier = modifier,
     )
 }
@@ -97,6 +116,7 @@ fun HistoryContent(
     onOpenPlayer: (profileId: Long, playerCount: Int) -> Unit = { _, _ -> },
     onSelectStatsPeriod: (StatsPeriod) -> Unit = {},
     onSelectMonth: (YearMonth) -> Unit = {},
+    onShareMonth: (MonthCard) -> Unit = {},
 ) {
     ScreenScaffold(title = stringResource(R.string.history_title), onBack = onBack, modifier = modifier) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -132,6 +152,8 @@ fun HistoryContent(
                             monthly = content.monthly,
                             onSelectPeriod = onSelectStatsPeriod,
                             onSelectMonth = onSelectMonth,
+                            onShareMonth = onShareMonth,
+                            isSharingMonth = shown.monthShare.isSharing,
                         )
                     }
                 }
