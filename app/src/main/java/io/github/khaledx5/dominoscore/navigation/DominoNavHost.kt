@@ -6,6 +6,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -61,7 +64,12 @@ data class SummaryDestination(val gameId: Long)
 data class RoundResultsDestination(val roundNumber: Int)
 
 @Composable
-fun DominoNavHost(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
+fun DominoNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    launchTarget: LaunchTarget? = null,
+    onLaunchHandle: () -> Unit = {},
+) {
     NavHost(navController = navController, startDestination = HomeDestination, modifier = modifier) {
         composable<HomeDestination> {
             HomeScreen(
@@ -131,5 +139,32 @@ fun DominoNavHost(modifier: Modifier = Modifier, navController: NavHostControlle
                 onGameClose = { navController.popBackStack(HomeDestination, inclusive = false) },
             )
         }
+    }
+    // After NavHost, so its graph is set before the effect navigates.
+    OpenLaunchTarget(navController = navController, launchTarget = launchTarget, onLaunchHandle = onLaunchHandle)
+}
+
+/**
+ * Opens the screen a widget tap asked for, on top of Home so Back still leads there. The game
+ * screen goes back to Home by itself when no game is in progress any more.
+ */
+@Composable
+private fun OpenLaunchTarget(
+    navController: NavHostController,
+    launchTarget: LaunchTarget?,
+    onLaunchHandle: () -> Unit,
+) {
+    val currentOnLaunchHandle by rememberUpdatedState(onLaunchHandle)
+    LaunchedEffect(launchTarget) {
+        val destination: Any = when (launchTarget) {
+            LaunchTarget.GAME -> GameDestination
+            LaunchTarget.NEW_GAME -> SetupDestination
+            null -> return@LaunchedEffect
+        }
+        navController.navigate(destination) {
+            popUpTo(HomeDestination)
+            launchSingleTop = true
+        }
+        currentOnLaunchHandle()
     }
 }

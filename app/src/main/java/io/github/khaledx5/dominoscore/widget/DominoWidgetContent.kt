@@ -5,8 +5,12 @@ import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.Button
+import androidx.glance.ButtonDefaults
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -24,6 +28,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.github.khaledx5.dominoscore.R
+import io.github.khaledx5.dominoscore.navigation.LaunchTarget
 import io.github.khaledx5.dominoscore.ui.theme.MidnightTeal
 import io.github.khaledx5.dominoscore.ui.theme.MidnightTealDarkGameColors
 
@@ -47,9 +52,13 @@ private object WidgetColors {
 
 @Composable
 internal fun DominoWidgetContent(state: WidgetState) {
+    val context = LocalContext.current
+    // A tap opens the game in progress; otherwise the app as it was. "New game" has its own button.
+    val tapTarget = if (state is WidgetState.InProgress) LaunchTarget.GAME else null
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
+            .clickable(actionStartActivity(LaunchTarget.intent(context, tapTarget)))
             .background(WidgetColors.background)
             .cornerRadius(20.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -118,7 +127,22 @@ private fun LastResultContent(state: WidgetState.LastResult) {
             Text(text = date, style = TextStyle(color = WidgetColors.muted, fontSize = 11.sp))
         }
         state.rows.forEach { row -> PlayerRow(row) }
+        NewGameButton()
     }
+}
+
+@Composable
+private fun NewGameButton() {
+    val context = LocalContext.current
+    Button(
+        text = context.getString(R.string.home_new_game),
+        onClick = actionStartActivity(LaunchTarget.intent(context, LaunchTarget.NEW_GAME)),
+        colors = ButtonDefaults.buttonColors(
+            backgroundColor = WidgetColors.teal,
+            contentColor = WidgetColors.background,
+        ),
+        modifier = GlanceModifier.fillMaxWidth().padding(top = 8.dp),
+    )
 }
 
 @Composable
@@ -173,5 +197,6 @@ private fun IdleContent() {
             style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp),
             modifier = GlanceModifier.padding(top = 6.dp),
         )
+        NewGameButton()
     }
 }
