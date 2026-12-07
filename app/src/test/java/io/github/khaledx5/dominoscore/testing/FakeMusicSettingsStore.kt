@@ -2,6 +2,7 @@ package io.github.khaledx5.dominoscore.testing
 
 import io.github.khaledx5.dominoscore.audio.MusicSettings
 import io.github.khaledx5.dominoscore.audio.MusicSettingsStore
+import io.github.khaledx5.dominoscore.audio.WinnerTune
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -21,4 +22,6 @@ class FakeMusicSettingsStore(initial: MusicSettings = MusicSettings()) : MusicSe
     }
 
     override suspend fun setCricketsEnabled(enabled: Boolean) = state.update { it.copy(cricketsEnabled = enabled) }
+
+    override suspend fun setWinnerTune(tune: WinnerTune) = state.update { it.copy(winnerTune = tune) }
 }

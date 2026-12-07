@@ -249,6 +249,16 @@ class GameAudioManagerTest {
     }
 
     @Test
+    fun theWorldChampionTuneIsAWinnerTuneToo() {
+        audio.playWinnerMusic(WinnerTune.WORLD_CHAMPION)
+
+        audio.playEventSound(MusicTrack.EVENT_FINAL_STRETCH)
+
+        assertEquals(listOf(MusicTrack.WINNER_WORLD_CHAMPION), created.map { it.track })
+        assertTrue(created.single().playing)
+    }
+
+    @Test
     fun theWinnerTuneStopsAnEventSound() {
         audio.playEventSound(MusicTrack.EVENT_FINAL_STRETCH)
 

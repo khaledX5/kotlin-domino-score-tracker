@@ -119,6 +119,25 @@ class MusicControllerTest {
     }
 
     @Test
+    fun theWinnerGetsTheTunePickedInTheSettings() = runTest {
+        store.setWinnerTune(WinnerTune.WORLD_CHAMPION)
+
+        controller.celebrateWinner()
+
+        assertEquals(listOf(MusicTrack.WINNER_WORLD_CHAMPION), audio.started)
+    }
+
+    @Test
+    fun noWinnerTuneAtAllWhenTheWinnerMusicIsOff() = runTest {
+        store.setWinnerTune(WinnerTune.WORLD_CHAMPION)
+        store.setWinnerEnabled(false)
+
+        controller.celebrateWinner()
+
+        assertEquals(emptyList<MusicTrack>(), audio.started)
+    }
+
+    @Test
     fun celebratingStopsTheGameplayMusic() {
         controller.playGameplayMusic()
 

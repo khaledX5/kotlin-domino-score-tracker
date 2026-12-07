@@ -85,9 +85,9 @@ class GameAudioManager @Inject constructor(
     }
 
     /** Stops everything else first, so nothing ever overlaps the winner tune. */
-    fun playWinnerMusic() {
+    fun playWinnerMusic(tune: WinnerTune = WinnerTune.DEFAULT) {
         stopAllMusic()
-        winnerPlayer = start(MusicTrack.WINNER, onCompletion = ::stopWinnerMusic)
+        winnerPlayer = start(tune.track, onCompletion = ::stopWinnerMusic)
     }
 
     fun stopAllMusic() {

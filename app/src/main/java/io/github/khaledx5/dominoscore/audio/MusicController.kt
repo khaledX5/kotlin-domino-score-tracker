@@ -74,6 +74,7 @@ class MusicController @Inject constructor(
     /** Called only after the table confirmed the winner. */
     fun celebrateWinner() {
         audio.stopGameplayMusic()
-        if (settings.value.winnerEnabled) audio.playWinnerMusic()
+        val current = settings.value
+        if (current.winnerEnabled) audio.playWinnerMusic(current.winnerTune)
     }
 }

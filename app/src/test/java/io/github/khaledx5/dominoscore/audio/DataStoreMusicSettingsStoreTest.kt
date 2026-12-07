@@ -1,6 +1,8 @@
 package io.github.khaledx5.dominoscore.audio
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,16 +20,31 @@ class DataStoreMusicSettingsStoreTest {
 
     private val testScope = TestScope(UnconfinedTestDispatcher())
 
-    private val store = DataStoreMusicSettingsStore(
-        PreferenceDataStoreFactory.create(scope = testScope.backgroundScope) {
-            folder.root.resolve("settings.preferences_pb")
-        },
-    )
+    private val dataStore = PreferenceDataStoreFactory.create(scope = testScope.backgroundScope) {
+        folder.root.resolve("settings.preferences_pb")
+    }
+
+    private val store = DataStoreMusicSettingsStore(dataStore)
 
     @Test
     fun defaultsAreMusicOnAtEightyPercent() = testScope.runTest {
         assertEquals(MusicSettings(gameplayEnabled = true, winnerEnabled = true, volume = 0.8f), store.settings.first())
         assertEquals(true, store.settings.first().cricketsEnabled)
+        assertEquals(WinnerTune.ALLAH_YA_BILADNA, store.settings.first().winnerTune)
+    }
+
+    @Test
+    fun savesTheWinnerTune() = testScope.runTest {
+        store.setWinnerTune(WinnerTune.WORLD_CHAMPION)
+
+        assertEquals(MusicSettings(winnerTune = WinnerTune.WORLD_CHAMPION), store.settings.first())
+    }
+
+    @Test
+    fun anUnknownSavedTuneFallsBackToTheDefault() = testScope.runTest {
+        dataStore.edit { it[stringPreferencesKey("music_winner_tune")] = "REMOVED_TUNE" }
+
+        assertEquals(WinnerTune.ALLAH_YA_BILADNA, store.settings.first().winnerTune)
     }
 
     @Test
