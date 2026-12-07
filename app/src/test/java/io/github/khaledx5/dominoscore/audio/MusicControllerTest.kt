@@ -61,6 +61,45 @@ class MusicControllerTest {
     }
 
     @Test
+    fun disabledCricketsIgnoreTheirButton() = runTest {
+        store.setCricketsEnabled(false)
+
+        controller.playGameplayMusic(MusicTrack.CRICKETS)
+
+        assertEquals(emptyList<MusicTrack>(), audio.started)
+    }
+
+    @Test
+    fun eachTapSoundFollowsItsOwnSwitch() = runTest {
+        store.setGameplayEnabled(false)
+        controller.playGameplayMusic(MusicTrack.CRICKETS)
+
+        store.setGameplayEnabled(true)
+        store.setCricketsEnabled(false)
+        controller.playGameplayMusic()
+
+        assertEquals(listOf(MusicTrack.CRICKETS, MusicTrack.GAMEPLAY), audio.started)
+    }
+
+    @Test
+    fun disablingTheCricketsStopsThemAtOnce() = runTest {
+        controller.playGameplayMusic(MusicTrack.CRICKETS)
+
+        store.setCricketsEnabled(false)
+
+        assertEquals(GameplayMusicState.STOPPED, controller.gameplayState.value)
+    }
+
+    @Test
+    fun disablingTheCricketsLeavesTheLaughPlaying() = runTest {
+        controller.playGameplayMusic()
+
+        store.setCricketsEnabled(false)
+
+        assertEquals(GameplayMusicState.PLAYING, controller.gameplayState.value)
+    }
+
+    @Test
     fun goingToTheBackgroundStopsTheMusic() {
         controller.playGameplayMusic()
 

@@ -19,4 +19,6 @@ class FakeMusicSettingsStore(initial: MusicSettings = MusicSettings()) : MusicSe
     override suspend fun setEventSoundsEnabled(enabled: Boolean) = state.update {
         it.copy(eventSoundsEnabled = enabled)
     }
+
+    override suspend fun setCricketsEnabled(enabled: Boolean) = state.update { it.copy(cricketsEnabled = enabled) }
 }

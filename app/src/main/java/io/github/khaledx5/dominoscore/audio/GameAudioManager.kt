@@ -31,6 +31,7 @@ class GameAudioManager @Inject constructor(
     val gameplayState: StateFlow<GameplayMusicState> = _gameplayState.asStateFlow()
 
     private var gameplayPlayer: MusicPlayer? = null
+    private var gameplayTrack: MusicTrack? = null
     private var eventPlayer: MusicPlayer? = null
     private var winnerPlayer: MusicPlayer? = null
     private var lastEventStartedAt: Long? = null
@@ -45,12 +46,19 @@ class GameAudioManager @Inject constructor(
         stopAllMusic()
         val player = start(track, onCompletion = ::stopGameplayMusic) ?: return
         gameplayPlayer = player
+        gameplayTrack = track
         _gameplayState.value = GameplayMusicState.PLAYING
+    }
+
+    /** Stops [track] if it is the tap sound playing now; the other tap sound keeps playing. */
+    fun stopTapSound(track: MusicTrack) {
+        if (gameplayTrack == track) stopGameplayMusic()
     }
 
     fun stopGameplayMusic() {
         gameplayPlayer?.release()
         gameplayPlayer = null
+        gameplayTrack = null
         _gameplayState.value = GameplayMusicState.STOPPED
         abandonFocusIfSilent()
     }

@@ -35,7 +35,8 @@ class MusicController @Inject constructor(
         scope.launch {
             settings.collect { current ->
                 audio.setVolume(current.volume)
-                if (!current.gameplayEnabled) audio.stopGameplayMusic()
+                if (!current.gameplayEnabled) audio.stopTapSound(MusicTrack.GAMEPLAY)
+                if (!current.cricketsEnabled) audio.stopTapSound(MusicTrack.CRICKETS)
                 if (!current.eventSoundsEnabled) audio.stopEventSound()
             }
         }
@@ -52,9 +53,12 @@ class MusicController @Inject constructor(
         }
     }
 
-    /** The 😂 and 🦗 buttons, like a doorbell: every tap plays its sound once from the start. */
+    /**
+     * The 😂 and 🦗 buttons, like a doorbell: every tap plays its sound once from the start, if that
+     * button is switched on in the settings.
+     */
     fun playGameplayMusic(track: MusicTrack = MusicTrack.GAMEPLAY) {
-        if (settings.value.gameplayEnabled) audio.playGameplayMusic(track)
+        if (settings.value.allowsTapSound(track)) audio.playGameplayMusic(track)
     }
 
     /** The app left the screen: music must not keep playing in the background. */

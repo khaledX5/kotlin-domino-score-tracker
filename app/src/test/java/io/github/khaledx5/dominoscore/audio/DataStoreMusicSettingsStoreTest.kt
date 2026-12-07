@@ -27,6 +27,7 @@ class DataStoreMusicSettingsStoreTest {
     @Test
     fun defaultsAreMusicOnAtEightyPercent() = testScope.runTest {
         assertEquals(MusicSettings(gameplayEnabled = true, winnerEnabled = true, volume = 0.8f), store.settings.first())
+        assertEquals(true, store.settings.first().cricketsEnabled)
     }
 
     @Test
@@ -48,6 +49,13 @@ class DataStoreMusicSettingsStoreTest {
         store.setEventSoundsEnabled(false)
 
         assertEquals(MusicSettings(eventSoundsEnabled = false), store.settings.first())
+    }
+
+    @Test
+    fun savesTheCricketsSwitchAlone() = testScope.runTest {
+        store.setCricketsEnabled(false)
+
+        assertEquals(MusicSettings(cricketsEnabled = false), store.settings.first())
     }
 
     @Test
