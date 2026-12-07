@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.baselineprofile)
 }
 
 /**
@@ -71,6 +72,14 @@ kotlin {
     jvmToolchain(libs.versions.jvmToolchain.get().toInt())
 }
 
+// The startup profile is generated on purpose (./gradlew :app:generateReleaseBaselineProfile) and kept in
+// src/release/generated, so release builds and CI only read it and never need a device.
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    dexLayoutOptimization = true
+}
+
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
@@ -90,6 +99,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.play.review.ktx)
     implementation(libs.zxing.core)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
