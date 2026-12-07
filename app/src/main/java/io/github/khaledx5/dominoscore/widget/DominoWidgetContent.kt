@@ -1,6 +1,7 @@
 package io.github.khaledx5.dominoscore.widget
 
 import android.text.BidiFormatter
+import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +57,7 @@ internal fun DominoWidgetContent(state: WidgetState) {
         when (state) {
             WidgetState.Idle -> IdleContent()
             is WidgetState.InProgress -> InProgressContent(state)
+            is WidgetState.LastResult -> LastResultContent(state)
         }
     }
 }
@@ -99,6 +101,27 @@ private fun LastMoveLine(move: WidgetMove) {
 }
 
 @Composable
+private fun LastResultContent(state: WidgetState.LastResult) {
+    val context = LocalContext.current
+    val date = DateUtils.formatDateTime(
+        context,
+        state.completedAt.toEpochMilli(),
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
+    )
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = context.getString(R.string.widget_last_result),
+                style = TextStyle(color = WidgetColors.king, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                modifier = GlanceModifier.defaultWeight(),
+            )
+            Text(text = date, style = TextStyle(color = WidgetColors.muted, fontSize = 11.sp))
+        }
+        state.rows.forEach { row -> PlayerRow(row) }
+    }
+}
+
+@Composable
 private fun PlayerRow(row: WidgetRow) {
     val context = LocalContext.current
     Row(
@@ -108,7 +131,7 @@ private fun PlayerRow(row: WidgetRow) {
         Box(modifier = GlanceModifier.size(8.dp).cornerRadius(4.dp).background(WidgetColors.player(row.colorIndex))) {}
         Spacer(modifier = GlanceModifier.width(6.dp))
         Text(
-            text = row.name,
+            text = if (row.isWinner) context.getString(R.string.widget_winner, row.name) else row.name,
             style = TextStyle(color = WidgetColors.text, fontSize = 13.sp),
             modifier = GlanceModifier.defaultWeight(),
             maxLines = 1,

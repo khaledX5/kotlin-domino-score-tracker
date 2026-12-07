@@ -316,5 +316,6 @@
     <string name="widget_in_progress">ماتش شغال</string>
     <string name="widget_target">النقاط المستهدفة %1$d</string>
     <string name="widget_last_move">آخر حركة: %1$s %2$s</string>
-    <string name="widget_no_game">مفيش ماتش شغال</string>
+    <string name="widget_no_game">لسه مفيش ماتشات</string>
+    <string name="widget_last_result">آخر نتيجة</string>
 </resources>

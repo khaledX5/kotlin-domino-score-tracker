@@ -6,6 +6,7 @@ import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasText
 import androidx.glance.testing.unit.hasTextEqualTo
 import androidx.test.core.app.ApplicationProvider
+import java.time.Instant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,10 +39,29 @@ class DominoWidgetContentTest {
     }
 
     @Test
-    fun `says so when no game is in progress`() = runGlanceAppWidgetUnitTest {
+    fun `shows the last result with its winner when no game is in progress`() = runGlanceAppWidgetUnitTest {
+        setContext(ApplicationProvider.getApplicationContext())
+        val lastResult = WidgetState.LastResult(
+            rows = listOf(
+                WidgetRow(name = "Omar", score = 53, colorIndex = 4, isKing = true, isKooz = false, isWinner = true),
+                WidgetRow(name = "Mona", score = 38, colorIndex = 7, isKing = false, isKooz = true),
+            ),
+            completedAt = Instant.parse("2026-12-06T21:00:00Z"),
+        )
+        provideComposable { DominoWidgetContent(lastResult) }
+
+        onNode(hasTextEqualTo("Last result")).assertExists()
+        onNode(hasTextEqualTo("🏆 Omar")).assertExists()
+        onNode(hasTextEqualTo("Mona")).assertExists()
+        onNode(hasTextEqualTo("53")).assertExists()
+        onNode(hasText("Dec")).assertExists()
+    }
+
+    @Test
+    fun `invites a first game before any game was played`() = runGlanceAppWidgetUnitTest {
         setContext(ApplicationProvider.getApplicationContext())
         provideComposable { DominoWidgetContent(WidgetState.Idle) }
 
-        onNode(hasTextEqualTo("No game in progress")).assertExists()
+        onNode(hasTextEqualTo("No games yet")).assertExists()
     }
 }

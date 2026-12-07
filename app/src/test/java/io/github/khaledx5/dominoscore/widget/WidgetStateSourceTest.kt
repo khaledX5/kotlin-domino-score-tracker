@@ -3,6 +3,7 @@ package io.github.khaledx5.dominoscore.widget
 import app.cash.turbine.test
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.testing.FakeGameRepository
+import io.github.khaledx5.dominoscore.domain.usecase.ConfirmWinnerUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
 import io.github.khaledx5.dominoscore.testing.testClock
@@ -16,7 +17,7 @@ class WidgetStateSourceTest {
     private val source = WidgetStateSource(games)
 
     @Test
-    fun `is idle when no game is in progress`() = runTest {
+    fun `is idle before the first game`() = runTest {
         source.observe().test {
             assertEquals(WidgetState.Idle, awaitItem())
         }
@@ -53,6 +54,28 @@ class WidgetStateSourceTest {
                 state.rows,
             )
             assertEquals(WidgetMove(name = "Mona", points = -3), state.lastMove)
+        }
+    }
+
+    @Test
+    fun `shows the newest finished game with its winner when no game is in progress`() = runTest {
+        StartGameUseCase(games, testClock)(targetScore = 50, playerNames = listOf("Omar", "Mona"))
+        val (omar, mona) = games.activeGame().players
+        RecordScoreUseCase(games, testClock)(omar.id, ScoreOperationType.ADD, 70)
+        RecordScoreUseCase(games, testClock)(mona.id, ScoreOperationType.ADD, 20)
+        ConfirmWinnerUseCase(games, testClock)(omar.id)
+
+        source.observe().test {
+            assertEquals(
+                WidgetState.LastResult(
+                    rows = listOf(
+                        WidgetRow("Omar", 70, omar.colorIndex, isKing = true, isKooz = false, isWinner = true),
+                        WidgetRow("Mona", 20, mona.colorIndex, isKing = false, isKooz = true, isWinner = false),
+                    ),
+                    completedAt = testClock.instant(),
+                ),
+                awaitItem(),
+            )
         }
     }
 

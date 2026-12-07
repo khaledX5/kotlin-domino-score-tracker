@@ -290,5 +290,7 @@
     <string name="widget_in_progress">Game in progress</string>
     <string name="widget_target">Target %1$d</string>
     <string name="widget_last_move">Last move: %1$s %2$s</string>
-    <string name="widget_no_game">No game in progress</string>
+    <string name="widget_no_game">No games yet</string>
+    <string name="widget_last_result">Last result</string>
+    <string name="widget_winner" translatable="false">🏆 %1$s</string>
 </resources>
