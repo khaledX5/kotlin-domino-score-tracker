@@ -104,6 +104,51 @@
     <string name="player_card_recent">Last games</string>
     <string name="player_card_win">Won</string>
     <string name="player_card_loss">Lost</string>
+    <string name="player_card_achievements">Achievements %1$d/%2$d</string>
+    <string name="achievement_earned">earned</string>
+    <string name="achievement_locked">not earned yet</string>
+    <string name="achievement_first_win_emoji" translatable="false">🏆</string>
+    <string name="achievement_hat_trick_emoji" translatable="false">🎩</string>
+    <string name="achievement_table_king_emoji" translatable="false">👑</string>
+    <string name="achievement_official_kooz_emoji" translatable="false">🪣</string>
+    <string name="achievement_comeback_emoji" translatable="false">🔥</string>
+    <string name="achievement_knockout_emoji" translatable="false">💥</string>
+    <string name="achievement_roasted_emoji" translatable="false">🧯</string>
+    <string name="achievement_clean_win_emoji" translatable="false">🧼</string>
+    <string name="achievement_crushing_win_emoji" translatable="false">🚀</string>
+    <string name="achievement_veteran_emoji" translatable="false">🎖️</string>
+    <string name="achievement_first_win">First win</string>
+    <string name="achievement_hat_trick">Hat trick</string>
+    <string name="achievement_table_king">King of the table</string>
+    <string name="achievement_official_kooz">Official KOOZ</string>
+    <string name="achievement_comeback">Comeback</string>
+    <string name="achievement_knockout">Knockout</string>
+    <string name="achievement_roasted">Roasted</string>
+    <string name="achievement_clean_win">Clean win</string>
+    <string name="achievement_crushing_win">Crushing win</string>
+    <string name="achievement_veteran">Veteran</string>
+    <string name="achievement_first_win_how">Win a game</string>
+    <plurals name="achievement_hat_trick_how">
+        <item quantity="one">Win %1$d game in a row</item>
+        <item quantity="other">Win %1$d games in a row</item>
+    </plurals>
+    <plurals name="achievement_table_king_how">
+        <item quantity="one">Finish %1$d game as KING</item>
+        <item quantity="other">Finish %1$d games as KING</item>
+    </plurals>
+    <plurals name="achievement_official_kooz_how">
+        <item quantity="one">Finish %1$d game in a row as KOOZ</item>
+        <item quantity="other">Finish %1$d games in a row as KOOZ</item>
+    </plurals>
+    <string name="achievement_comeback_how">Be last after a round and still win the game</string>
+    <string name="achievement_knockout_how">Get an add of %1$d or more at once</string>
+    <string name="achievement_roasted_how">Take a penalty of %1$d or more at once</string>
+    <string name="achievement_clean_win_how">Win a game without a single penalty</string>
+    <string name="achievement_crushing_win_how">Win with at least double the score of second place</string>
+    <plurals name="achievement_veteran_how">
+        <item quantity="one">Play %1$d game</item>
+        <item quantity="other">Play %1$d games</item>
+    </plurals>
     <plurals name="stats_games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>

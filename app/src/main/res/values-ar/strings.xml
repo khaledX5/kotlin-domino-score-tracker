@@ -126,6 +126,57 @@
     <string name="player_card_recent">آخر الأدوار</string>
     <string name="player_card_win">كسب</string>
     <string name="player_card_loss">خسر</string>
+    <string name="player_card_achievements">الإنجازات %1$d/%2$d</string>
+    <string name="achievement_earned">اتاخد</string>
+    <string name="achievement_locked">لسه</string>
+    <string name="achievement_first_win">أول فوز</string>
+    <string name="achievement_hat_trick">هاتريك</string>
+    <string name="achievement_table_king">ملك الترابيزة</string>
+    <string name="achievement_official_kooz">كوز رسمي</string>
+    <string name="achievement_comeback">رجعة الأبطال</string>
+    <string name="achievement_knockout">الضربة القاضية</string>
+    <string name="achievement_roasted">اتشوى</string>
+    <string name="achievement_clean_win">نضيف</string>
+    <string name="achievement_crushing_win">فوز ساحق</string>
+    <string name="achievement_veteran">لاعب قديم</string>
+    <string name="achievement_first_win_how">اكسب دور</string>
+    <plurals name="achievement_hat_trick_how">
+        <item quantity="zero">اكسب %1$d دور ورا بعض</item>
+        <item quantity="one">اكسب %1$d دور ورا بعض</item>
+        <item quantity="two">اكسب %1$d دور ورا بعض</item>
+        <item quantity="few">اكسب %1$d أدوار ورا بعض</item>
+        <item quantity="many">اكسب %1$d دور ورا بعض</item>
+        <item quantity="other">اكسب %1$d دور ورا بعض</item>
+    </plurals>
+    <plurals name="achievement_table_king_how">
+        <item quantity="zero">خلّص %1$d دور KING</item>
+        <item quantity="one">خلّص %1$d دور KING</item>
+        <item quantity="two">خلّص %1$d دور KING</item>
+        <item quantity="few">خلّص %1$d أدوار KING</item>
+        <item quantity="many">خلّص %1$d دور KING</item>
+        <item quantity="other">خلّص %1$d دور KING</item>
+    </plurals>
+    <plurals name="achievement_official_kooz_how">
+        <item quantity="zero">خلّص %1$d دور ورا بعض KOOZ</item>
+        <item quantity="one">خلّص %1$d دور ورا بعض KOOZ</item>
+        <item quantity="two">خلّص %1$d دور ورا بعض KOOZ</item>
+        <item quantity="few">خلّص %1$d أدوار ورا بعض KOOZ</item>
+        <item quantity="many">خلّص %1$d دور ورا بعض KOOZ</item>
+        <item quantity="other">خلّص %1$d دور ورا بعض KOOZ</item>
+    </plurals>
+    <string name="achievement_comeback_how">تبقى آخر واحد بعد جولة وتكسب الدور</string>
+    <string name="achievement_knockout_how">تاخد زيادة %1$d أو أكتر مرة واحدة</string>
+    <string name="achievement_roasted_how">يتخصم منك %1$d أو أكتر مرة واحدة</string>
+    <string name="achievement_clean_win_how">تكسب دور من غير ولا خصم</string>
+    <string name="achievement_crushing_win_how">تكسب بضعف سكور المركز التاني أو أكتر</string>
+    <plurals name="achievement_veteran_how">
+        <item quantity="zero">تلعب %1$d دور</item>
+        <item quantity="one">تلعب %1$d دور</item>
+        <item quantity="two">تلعب %1$d دور</item>
+        <item quantity="few">تلعب %1$d أدوار</item>
+        <item quantity="many">تلعب %1$d دور</item>
+        <item quantity="other">تلعب %1$d دور</item>
+    </plurals>
     <plurals name="stats_games">
         <item quantity="zero">%1$d دور</item>
         <item quantity="one">دور واحد</item>

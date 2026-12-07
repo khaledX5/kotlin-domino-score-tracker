@@ -4,10 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.SavedStateHandle
+import io.github.khaledx5.dominoscore.domain.history.Achievement
 import io.github.khaledx5.dominoscore.domain.history.GetPlayerCardUseCase
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.testing.FakeGameRepository
@@ -93,6 +95,7 @@ class PlayerCardScreenTest {
             biggestPenalty = null,
             biggestAdd = 45,
             recentResults = listOf(true, false),
+            achievements = setOf(Achievement.KNOCKOUT),
         )
         composeRule.setContent { DominoTheme { PlayerCardContent(PlayerCardUiState.Ready(card), onBack = {}) } }
 
@@ -104,6 +107,10 @@ class PlayerCardScreenTest {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Won"))
         composeRule.onNodeWithText("Won").assertExists()
         composeRule.onNodeWithText("Longest win streak: 2").assertExists()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Achievements 1/10"))
+        composeRule.onNodeWithContentDescription("Knockout, earned").assertExists()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Hat trick"))
+        composeRule.onNodeWithText("Win 3 games in a row", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Lost").assertExists()
     }
 

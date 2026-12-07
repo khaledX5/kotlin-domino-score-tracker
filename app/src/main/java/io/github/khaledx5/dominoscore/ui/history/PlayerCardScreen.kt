@@ -23,7 +23,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledx5.dominoscore.R
+import io.github.khaledx5.dominoscore.domain.history.Achievement
 import io.github.khaledx5.dominoscore.domain.history.Medal
+import io.github.khaledx5.dominoscore.ui.components.AchievementRow
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
@@ -60,6 +62,7 @@ fun PlayerCardContent(state: PlayerCardUiState, onBack: () -> Unit, modifier: Mo
                 item(key = "headline") { Headline(state.card) }
                 item(key = "facts") { Facts(state.card) }
                 item(key = "recent") { RecentResults(state.card.recentResults, state.card.longestWinStreak) }
+                item(key = "achievements") { Achievements(state.card.achievements) }
             }
         }
     }
@@ -160,6 +163,20 @@ private fun RecentResults(results: List<Boolean>, longestWinStreak: Int) {
     }
 }
 
+/** Every achievement, the earned ones first, with how many of all were earned at this table size. */
+@Composable
+private fun Achievements(earned: Set<Achievement>) {
+    SectionCard {
+        Text(
+            text = stringResource(R.string.player_card_achievements, earned.size, Achievement.entries.size),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Achievement.entries.sortedByDescending { it in earned }.forEach { achievement ->
+            AchievementRow(achievement = achievement, earned = achievement in earned)
+        }
+    }
+}
+
 @Composable
 private fun placeMark(medal: Medal?, position: Int): String = when (medal) {
     Medal.GOLD -> stringResource(R.string.stats_medal_gold)
@@ -190,6 +207,7 @@ private fun PlayerCardPreview() {
                     biggestPenalty = 25,
                     biggestAdd = 40,
                     recentResults = listOf(true, true, false, true, false),
+                    achievements = setOf(Achievement.FIRST_WIN, Achievement.KNOCKOUT),
                 ),
             ),
             onBack = {},

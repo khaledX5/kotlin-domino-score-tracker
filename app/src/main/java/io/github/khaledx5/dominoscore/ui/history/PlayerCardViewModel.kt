@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.khaledx5.dominoscore.domain.history.Achievement
 import io.github.khaledx5.dominoscore.domain.history.GetPlayerCardUseCase
 import io.github.khaledx5.dominoscore.domain.history.Medal
 import io.github.khaledx5.dominoscore.domain.history.PlayerCard
@@ -34,6 +35,7 @@ data class PlayerCardUi(
     val biggestPenalty: Int?,
     val biggestAdd: Int?,
     val recentResults: List<Boolean>,
+    val achievements: Set<Achievement> = emptySet(),
 )
 
 internal fun PlayerCard.toUi() = PlayerCardUi(
@@ -52,6 +54,7 @@ internal fun PlayerCard.toUi() = PlayerCardUi(
     biggestPenalty = biggestPenalty,
     biggestAdd = biggestAdd,
     recentResults = recentResults,
+    achievements = achievements,
 )
 
 sealed interface PlayerCardUiState {
