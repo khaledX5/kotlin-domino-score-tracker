@@ -310,4 +310,11 @@
     <string name="credits_title">شكر خاص</string>
     <string name="credits_intro">شكراً للناس اللي شاركوا بأفكار وساعدوا إن التطبيق ينزل على Google Play.</string>
     <string name="credits_closing">وكل الـ testers اللي لعبوا معانا 💚</string>
+    <!-- Home screen widget -->
+    <string name="widget_label">نتيجة الماتش</string>
+    <string name="widget_description">الماتش اللي شغال، على الشاشة الرئيسية على طول.</string>
+    <string name="widget_in_progress">ماتش شغال</string>
+    <string name="widget_target">النقاط المستهدفة %1$d</string>
+    <string name="widget_last_move">آخر حركة: %1$s %2$s</string>
+    <string name="widget_no_game">مفيش ماتش شغال</string>
 </resources>

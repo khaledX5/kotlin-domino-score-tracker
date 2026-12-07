@@ -284,4 +284,11 @@
     <string name="credits_title">Special thanks</string>
     <string name="credits_intro">Thank you to the people who shared ideas and helped bring this app to Google Play.</string>
     <string name="credits_closing">And every tester who played with us 💚</string>
+    <!-- Home screen widget -->
+    <string name="widget_label">Game score</string>
+    <string name="widget_description">The game in progress, right on your home screen.</string>
+    <string name="widget_in_progress">Game in progress</string>
+    <string name="widget_target">Target %1$d</string>
+    <string name="widget_last_move">Last move: %1$s %2$s</string>
+    <string name="widget_no_game">No game in progress</string>
 </resources>
