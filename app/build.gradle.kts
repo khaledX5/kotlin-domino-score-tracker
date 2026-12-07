@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.play.review.ktx)
     implementation(libs.zxing.core)
+    implementation(libs.glance.appwidget)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
     implementation(platform(libs.androidx.compose.bom))
@@ -119,4 +120,6 @@ dependencies {
     testImplementation(libs.androidx.test.espresso.core)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.glance.appwidget.testing)
+    testImplementation(libs.glance.testing)
 }
