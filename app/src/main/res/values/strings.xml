@@ -187,6 +187,7 @@
     <string name="game_history_empty">Every Add and Penalty shows up here, newest first.</string>
     <string name="move_equals" translatable="false">=</string>
     <string name="game_history_see_more">See more</string>
+    <string name="race_round_short">R%1$d</string>
     <string name="reaction_second_qualified">Two players qualified! 🔥</string>
     <string name="reaction_final_stretch">Final stretch! 😬</string>
     <string name="reaction_last_player_scores">Finally on the board! 😅</string>

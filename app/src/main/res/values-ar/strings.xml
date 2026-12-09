@@ -218,6 +218,7 @@
     <string name="game_history">الحركات</string>
     <string name="game_history_empty">كل إضافة وكل خصم هيظهروا هنا، الأحدث فوق.</string>
     <string name="game_history_see_more">شوف الكل</string>
+    <string name="race_round_short">ج%1$d</string>
     <string name="reaction_second_qualified">اتنين وصلوا للنقاط المستهدفة! 🔥</string>
     <string name="reaction_final_stretch">آخر 10 نقط! 😬</string>
     <string name="reaction_last_player_scores">أخيرًا جاب نقط! 😅</string>
