@@ -182,11 +182,11 @@ fun SummaryContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 item(key = "winner") { WinnerHeader(winner = summary.winner) }
-                item(key = "race") { raceCard() }
                 item(key = "ranking") { FinalRanking(standings = summary.standings) }
                 if (summary.newAchievements.isNotEmpty()) {
                     item(key = "achievements") { NewAchievements(summary.newAchievements) }
                 }
+                item(key = "race") { raceCard() }
             }
         }
         ConfettiBurst(
