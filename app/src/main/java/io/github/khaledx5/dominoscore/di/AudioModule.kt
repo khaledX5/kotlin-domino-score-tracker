@@ -17,7 +17,9 @@ import io.github.khaledx5.dominoscore.audio.GameSoundEvents
 import io.github.khaledx5.dominoscore.audio.MediaPlayerFactory
 import io.github.khaledx5.dominoscore.audio.MusicPlayerFactory
 import io.github.khaledx5.dominoscore.audio.MusicSettingsStore
+import io.github.khaledx5.dominoscore.audio.SoundPoolTickSounds
 import io.github.khaledx5.dominoscore.audio.SystemAudioFocus
+import io.github.khaledx5.dominoscore.audio.TickSounds
 import io.github.khaledx5.dominoscore.domain.command.GameTransitionListener
 import io.github.khaledx5.dominoscore.domain.sound.GameSoundEventDetector
 
@@ -35,6 +37,9 @@ interface AudioModule {
     @Binds
     @IntoSet
     fun bindGameSoundEvents(implementation: GameSoundEvents): GameTransitionListener
+
+    @Binds
+    fun bindTickSounds(implementation: SoundPoolTickSounds): TickSounds
 
     @Binds
     fun bindMusicSettingsStore(implementation: DataStoreMusicSettingsStore): MusicSettingsStore

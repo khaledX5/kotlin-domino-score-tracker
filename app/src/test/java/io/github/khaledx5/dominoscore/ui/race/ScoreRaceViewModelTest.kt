@@ -2,14 +2,22 @@ package io.github.khaledx5.dominoscore.ui.race
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import io.github.khaledx5.dominoscore.audio.MusicController
+import io.github.khaledx5.dominoscore.audio.ReplayTicks
+import io.github.khaledx5.dominoscore.audio.Tick
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperationType
 import io.github.khaledx5.dominoscore.domain.race.ObserveScoreRaceUseCase
 import io.github.khaledx5.dominoscore.domain.testing.FakeGameRepository
 import io.github.khaledx5.dominoscore.domain.usecase.EndRoundUseCase
+import io.github.khaledx5.dominoscore.domain.usecase.ObserveActiveGameUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.RecordScoreUseCase
 import io.github.khaledx5.dominoscore.domain.usecase.StartGameUseCase
+import io.github.khaledx5.dominoscore.testing.FakeMusicSettingsStore
 import io.github.khaledx5.dominoscore.testing.MainDispatcherRule
+import io.github.khaledx5.dominoscore.testing.RecordingAudio
+import io.github.khaledx5.dominoscore.testing.RecordingTicks
 import io.github.khaledx5.dominoscore.testing.testClock
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,10 +34,19 @@ class ScoreRaceViewModelTest {
     private val startGame = StartGameUseCase(games, testClock)
     private val recordScore = RecordScoreUseCase(games, testClock)
     private val endRound = EndRoundUseCase(games, testClock)
+    private val ticks = RecordingTicks()
+    private val settings = FakeMusicSettingsStore()
+    private val music = MusicController(
+        RecordingAudio().manager,
+        settings,
+        ObserveActiveGameUseCase(games),
+        TestScope(mainDispatcherRule.dispatcher),
+    )
 
     private fun viewModel(gameId: Long, round: Int? = null) = ScoreRaceViewModel(
         SavedStateHandle(mapOf(ScoreRaceViewModel.GAME_ID_ARG to gameId, ScoreRaceViewModel.ROUND_ARG to round)),
         ObserveScoreRaceUseCase(games),
+        ReplayTicks(ticks, music),
     )
 
     private suspend fun startTwoRounds(): Long {
@@ -121,5 +138,29 @@ class ScoreRaceViewModelTest {
             assertEquals(2, ready.round)
             assertEquals(2..3, ready.steps)
         }
+    }
+
+    @Test
+    fun aReplayedAddTicksAndAPenaltyTocks() = runTest {
+        val viewModel = viewModel(startTwoRounds())
+
+        viewModel.prepareTicks()
+        viewModel.onReplayMove(20)
+        viewModel.onReplayMove(-5)
+
+        assertEquals(1, ticks.prepared)
+        assertEquals(listOf(Tick.ADD, Tick.PENALTY), ticks.played)
+    }
+
+    @Test
+    fun noClicksWhenTheGameSoundsAreOff() = runTest {
+        val viewModel = viewModel(startTwoRounds())
+        settings.setEventSoundsEnabled(false)
+
+        viewModel.prepareTicks()
+        viewModel.onReplayMove(20)
+
+        assertEquals(0, ticks.prepared)
+        assertEquals(emptyList<Tick>(), ticks.played)
     }
 }

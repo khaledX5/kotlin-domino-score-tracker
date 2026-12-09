@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.khaledx5.dominoscore.audio.ReplayTicks
 import io.github.khaledx5.dominoscore.domain.model.GameId
 import io.github.khaledx5.dominoscore.domain.race.ObserveScoreRaceUseCase
 import io.github.khaledx5.dominoscore.domain.race.RaceSummary
@@ -43,6 +44,7 @@ sealed interface ScoreRaceUiState {
 class ScoreRaceViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeRace: ObserveScoreRaceUseCase,
+    private val ticks: ReplayTicks,
 ) : ViewModel() {
 
     private val gameId = GameId(checkNotNull(savedStateHandle.get<Long>(GAME_ID_ARG)) { "The route has a game id" })
@@ -69,6 +71,12 @@ class ScoreRaceViewModel @Inject constructor(
     fun select(newSelection: RaceSelection) {
         selection.value = newSelection
     }
+
+    /** The replay screen opened: its clicks load now, so the first move already has one. */
+    fun prepareTicks() = ticks.prepare()
+
+    /** The replay showed a move of [points] while playing. */
+    fun onReplayMove(points: Int) = ticks.play(points)
 
     companion object {
         const val GAME_ID_ARG = "gameId"

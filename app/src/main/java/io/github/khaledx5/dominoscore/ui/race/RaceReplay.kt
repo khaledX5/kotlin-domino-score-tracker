@@ -50,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.domain.model.PlayerId
+import io.github.khaledx5.dominoscore.domain.race.RaceMove
 import io.github.khaledx5.dominoscore.domain.race.ScoreRace
 import io.github.khaledx5.dominoscore.ui.history.Loading
 import io.github.khaledx5.dominoscore.ui.history.ScreenScaffold
@@ -70,6 +71,7 @@ fun RaceReplayScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnBack by rememberUpdatedState(onBack)
+    LaunchedEffect(viewModel) { viewModel.prepareTicks() }
     ScreenScaffold(
         title = stringResource(R.string.race_replay_title),
         onBack = onBack,
@@ -77,8 +79,15 @@ fun RaceReplayScreen(
     ) { padding ->
         when (val current = state) {
             ScoreRaceUiState.Loading -> Loading(padding)
+
             ScoreRaceUiState.Missing -> LaunchedEffect(Unit) { currentOnBack() }
-            is ScoreRaceUiState.Ready -> RaceReplayContent(current.race, current.steps, contentPadding = padding)
+
+            is ScoreRaceUiState.Ready -> RaceReplayContent(
+                race = current.race,
+                steps = current.steps,
+                onMovePlay = { viewModel.onReplayMove(it.points) },
+                contentPadding = padding,
+            )
         }
     }
 }
@@ -86,15 +95,18 @@ fun RaceReplayScreen(
 /**
  * The replay itself. Big, plain controls so anyone at the table can use it: play / pause, one move
  * back or forward, from the start, double speed, and a slider to jump anywhere. The card says what
- * each move did and the list under it who is where.
+ * each move did and the list under it who is where. While it plays, [onMovePlay] hears every
+ * move as it shows (the screen clicks on it); stepping by hand stays silent.
  */
 @Composable
 fun RaceReplayContent(
     race: ScoreRace,
     steps: IntRange,
     modifier: Modifier = Modifier,
+    onMovePlay: (RaceMove) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    val currentOnMovePlay by rememberUpdatedState(onMovePlay)
     var step by rememberSaveable(steps.first, steps.last) { mutableIntStateOf(steps.first) }
     var playing by rememberSaveable { mutableStateOf(false) }
     var fast by rememberSaveable { mutableStateOf(false) }
@@ -102,7 +114,10 @@ fun RaceReplayContent(
 
     LaunchedEffect(playing, fast, steps) {
         if (!playing) return@LaunchedEffect
-        playSteps(from = step, last = steps.last, intervalMs = if (fast) FAST_MOVE_MS else MOVE_MS) { step = it }
+        playSteps(from = step, last = steps.last, intervalMs = if (fast) FAST_MOVE_MS else MOVE_MS) {
+            step = it
+            currentOnMovePlay(race.move(it))
+        }
         playing = false
     }
 
