@@ -351,4 +351,10 @@
     <string name="race_standings">Standings</string>
     <string name="race_banner_lead">%1$s takes the lead 👑</string>
     <string name="race_banner_win">%1$s crossed the target and won 🏆</string>
+    <string name="race_open_full">Open the race</string>
+    <string name="race_preview_line" translatable="false">%1$s · %2$s</string>
+    <plurals name="race_lead_changes_count">
+        <item quantity="one">%1$d lead change</item>
+        <item quantity="other">%1$d lead changes</item>
+    </plurals>
 </resources>

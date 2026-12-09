@@ -63,6 +63,7 @@ import io.github.khaledx5.dominoscore.ui.components.StandingRow
 import io.github.khaledx5.dominoscore.ui.components.StandingUi
 import io.github.khaledx5.dominoscore.ui.components.achievementEmoji
 import io.github.khaledx5.dominoscore.ui.components.achievementName
+import io.github.khaledx5.dominoscore.ui.race.GameRaceCard
 import io.github.khaledx5.dominoscore.ui.theme.DominoTheme
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
@@ -77,6 +78,8 @@ fun SummaryScreen(
     onOpenGame: () -> Unit,
     onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRace: () -> Unit = {},
+    onReplayRace: () -> Unit = {},
     viewModel: SummaryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +125,7 @@ fun SummaryScreen(
             onNewGame = onNewGame,
             modifier = modifier,
             onShare = viewModel::share,
+            raceCard = { GameRaceCard(onOpen = onOpenRace, onReplay = onReplayRace) },
         )
     }
 }
@@ -139,6 +143,7 @@ fun SummaryContent(
     onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
     onShare: (ResultCard) -> Unit = {},
+    raceCard: @Composable () -> Unit = {},
 ) {
     val gameColors = DominoThemeExtras.gameColors
     val card = rememberResultCard(summary)
@@ -177,6 +182,7 @@ fun SummaryContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 item(key = "winner") { WinnerHeader(winner = summary.winner) }
+                item(key = "race") { raceCard() }
                 item(key = "ranking") { FinalRanking(standings = summary.standings) }
                 if (summary.newAchievements.isNotEmpty()) {
                     item(key = "achievements") { NewAchievements(summary.newAchievements) }

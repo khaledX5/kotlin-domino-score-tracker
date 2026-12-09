@@ -145,7 +145,10 @@ fun DominoNavHost(
             RaceReplayScreen(onBack = { navController.popBackStack() })
         }
         composable<SummaryDestination>(enterTransition = { fadeIn(tween(Motion.SHEET_MS)) }) {
+            val gameId = it.toRoute<SummaryDestination>().gameId
             SummaryScreen(
+                onOpenRace = { navController.navigate(RaceDestination(gameId)) },
+                onReplayRace = { navController.navigate(RaceReplayDestination(gameId)) },
                 onClose = { navController.popBackStack(HomeDestination, inclusive = false) },
                 onOpenGame = { navController.navigate(GameDestination) { popUpTo(HomeDestination) } },
                 onNewGame = { navController.navigate(SetupDestination) { popUpTo(HomeDestination) } },

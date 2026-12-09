@@ -386,4 +386,13 @@
     <string name="race_standings">الترتيب</string>
     <string name="race_banner_lead">%1$s خد الصدارة 👑</string>
     <string name="race_banner_win">%1$s عدّى النقاط المستهدفة وكسب 🏆</string>
+    <string name="race_open_full">افتح السباق</string>
+    <plurals name="race_lead_changes_count">
+        <item quantity="zero">الصدارة ما اتغيرتش</item>
+        <item quantity="one">تغيير واحد في الصدارة</item>
+        <item quantity="two">تغييرين في الصدارة</item>
+        <item quantity="few">%1$d تغييرات في الصدارة</item>
+        <item quantity="many">%1$d تغيير في الصدارة</item>
+        <item quantity="other">%1$d تغيير في الصدارة</item>
+    </plurals>
 </resources>
