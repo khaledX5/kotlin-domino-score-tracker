@@ -72,6 +72,7 @@ fun GameScreen(
     onCelebrate: (gameId: Long) -> Unit,
     onSeeAllMoves: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRace: (gameId: Long) -> Unit = {},
     viewModel: GameViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -115,6 +116,7 @@ fun GameScreen(
                 onPrimaryAction = { viewModel.onPrimaryAction(current.game.primaryAction) },
                 onRename = { viewModel.openRename(it.playerId, it.name) },
                 onSeeAllMoves = onSeeAllMoves,
+                onOpenRace = { onOpenRace(current.game.gameId) },
                 changePlayersEnabled = current.changePlayersEnabled,
                 onToggleChangePlayers = viewModel::toggleChangePlayers,
                 reaction = current.reaction,
@@ -183,6 +185,7 @@ fun GameContent(
     modifier: Modifier = Modifier,
     onRename: (StandingUi) -> Unit = {},
     onSeeAllMoves: () -> Unit = {},
+    onOpenRace: () -> Unit = {},
     changePlayersEnabled: Boolean = false,
     onToggleChangePlayers: () -> Unit = {},
     reaction: GameSoundEvent? = null,
@@ -259,6 +262,7 @@ fun GameContent(
                 onPenalty = onPenalty,
                 onRename = onRename,
                 onSeeAllMoves = onSeeAllMoves,
+                onOpenRace = onOpenRace,
                 changePlayersEnabled = changePlayersEnabled,
                 onToggleChangePlayers = onToggleChangePlayers,
             )
@@ -280,6 +284,7 @@ private fun GameList(
     onPenalty: (StandingUi) -> Unit,
     onRename: (StandingUi) -> Unit,
     onSeeAllMoves: () -> Unit,
+    onOpenRace: () -> Unit,
     changePlayersEnabled: Boolean,
     onToggleChangePlayers: () -> Unit,
     modifier: Modifier = Modifier,
@@ -311,7 +316,9 @@ private fun GameList(
         }
         item(key = "history") {
             RecentMovesCard(moves = game.recentMoves) {
+                // No moves, no race: the button shows up with the first score.
                 if (game.recentMoves.isNotEmpty()) {
+                    TextButton(onClick = onOpenRace) { Text(stringResource(R.string.race_open)) }
                     TextButton(onClick = onSeeAllMoves) { Text(stringResource(R.string.game_history_see_more)) }
                 }
             }

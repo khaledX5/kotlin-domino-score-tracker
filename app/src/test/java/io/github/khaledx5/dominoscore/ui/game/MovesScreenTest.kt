@@ -119,4 +119,38 @@ class MovesScreenTest {
 
         assertEquals(1, opened)
     }
+
+    @Test
+    fun theRaceButtonSitsNextToSeeMore() {
+        var opened = 0
+        val players = listOf(
+            io.github.khaledx5.dominoscore.ui.components.StandingUi(1, 1, "Omar", 10, 0, false, isKing = true),
+        )
+        composeRule.setContent {
+            DominoTheme {
+                GameContent(
+                    game = GameUi(
+                        roundNumber = 1,
+                        target = 100,
+                        players = players,
+                        standings = players,
+                        recentMoves = listOf(MoveUi(1, "Omar", 0, 1, 10, 10)),
+                    ),
+                    music = MusicButtonUi(laughVisible = false, cricketsVisible = false),
+                    onBack = {},
+                    onPlayMusic = {},
+                    onAdd = {},
+                    onPenalty = {},
+                    onEditTarget = {},
+                    onPrimaryAction = {},
+                    onOpenRace = { opened++ },
+                )
+            }
+        }
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Race 📈"))
+        composeRule.onNodeWithText("Race 📈").performClick()
+
+        assertEquals(1, opened)
+    }
 }

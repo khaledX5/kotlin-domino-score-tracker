@@ -21,6 +21,7 @@ import io.github.khaledx5.dominoscore.ui.history.GameDetailScreen
 import io.github.khaledx5.dominoscore.ui.history.HistoryScreen
 import io.github.khaledx5.dominoscore.ui.history.PlayerCardScreen
 import io.github.khaledx5.dominoscore.ui.home.HomeScreen
+import io.github.khaledx5.dominoscore.ui.race.ScoreRaceScreen
 import io.github.khaledx5.dominoscore.ui.results.RoundResultsScreen
 import io.github.khaledx5.dominoscore.ui.setup.SetupScreen
 import io.github.khaledx5.dominoscore.ui.summary.SummaryScreen
@@ -54,6 +55,10 @@ data class GameDetailDestination(val gameId: Long)
 
 @Serializable
 data class PlayerCardDestination(val profileId: Long, val playerCount: Int)
+
+/** The score race of one game: live during play, and kept for every finished game. */
+@Serializable
+data class RaceDestination(val gameId: Long)
 
 /** The celebration and final rankings of a finished game. */
 @Serializable
@@ -117,10 +122,14 @@ fun DominoNavHost(
                 onGameClose = { navController.popBackStack(HomeDestination, inclusive = false) },
                 onShowRoundResults = { navController.navigate(RoundResultsDestination(it)) },
                 onSeeAllMoves = { navController.navigate(MovesDestination) },
+                onOpenRace = { navController.navigate(RaceDestination(it)) },
                 onCelebrate = { gameId ->
                     navController.navigate(SummaryDestination(gameId)) { popUpTo(HomeDestination) }
                 },
             )
+        }
+        composable<RaceDestination> {
+            ScoreRaceScreen(onBack = { navController.popBackStack() })
         }
         composable<SummaryDestination>(enterTransition = { fadeIn(tween(Motion.SHEET_MS)) }) {
             SummaryScreen(

@@ -350,4 +350,22 @@
     <string name="race_follow">تابع %1$s</string>
     <string name="race_stop_following">بطّل تتابع %1$s</string>
     <string name="race_chart_description">سباق النقاط: %1$s</string>
+    <string name="race_title">سباق النقاط 📈</string>
+    <string name="race_open">السباق 📈</string>
+    <string name="race_all">الكل</string>
+    <string name="race_empty">لسه محدش سجّل… السباق لسه مبدأش 🏁</string>
+    <string name="race_stats_title">أبرز اللحظات</string>
+    <string name="race_stat_top_scorer">أكتر واحد جمّع في الجولة</string>
+    <string name="race_stat_lead_changes">مرات تغيّر المتصدر</string>
+    <string name="race_stat_biggest_add">أكبر إضافة</string>
+    <string name="race_stat_biggest_penalty">أكبر خصم</string>
+    <string name="race_stat_longest_lead">أطول صدارة</string>
+    <plurals name="race_moves_count">
+        <item quantity="zero">%1$d حركة</item>
+        <item quantity="one">حركة واحدة</item>
+        <item quantity="two">حركتين</item>
+        <item quantity="few">%1$d حركات</item>
+        <item quantity="many">%1$d حركة</item>
+        <item quantity="other">%1$d حركة</item>
+    </plurals>
 </resources>

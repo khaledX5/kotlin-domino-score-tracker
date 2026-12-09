@@ -321,4 +321,18 @@
     <string name="race_follow">Follow %1$s</string>
     <string name="race_stop_following">Stop following %1$s</string>
     <string name="race_chart_description">Score race: %1$s</string>
+    <string name="race_title">Score race 📈</string>
+    <string name="race_open">Race 📈</string>
+    <string name="race_all">All</string>
+    <string name="race_empty">Nobody has scored yet… the race hasn\'t started 🏁</string>
+    <string name="race_stats_title">Highlights</string>
+    <string name="race_stat_top_scorer">Top scorer of the round</string>
+    <string name="race_stat_lead_changes">Lead changes</string>
+    <string name="race_stat_biggest_add">Biggest add</string>
+    <string name="race_stat_biggest_penalty">Biggest penalty</string>
+    <string name="race_stat_longest_lead">Longest lead</string>
+    <plurals name="race_moves_count">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
 </resources>
