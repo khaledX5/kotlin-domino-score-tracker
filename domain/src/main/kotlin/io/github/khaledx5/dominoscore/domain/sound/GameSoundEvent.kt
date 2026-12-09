@@ -23,8 +23,8 @@ enum class GameSoundEvent {
 
 /** The thresholds of the sound events, in one place so they are easy to tune. */
 data class GameSoundRules(
-    /** A penalty above this amount is large. */
-    val largePenaltyAbove: Int = 4,
+    /** A penalty above this amount is large: 4 or more plays the sound. */
+    val largePenaltyAbove: Int = 3,
     /** Equal scores only count above this score. */
     val equalScoresAbove: Int = 25,
     /** The final stretch is the last this many points before the target. */

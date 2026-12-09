@@ -41,10 +41,11 @@ class GameSoundEventDetectorTest {
     // Large penalty: the operation itself, never a sum.
 
     @Test
-    fun aPenaltyOfFourIsNotLarge() = assertNull(score(listOf(10, 10), seat = 0, points = -4))
+    fun aPenaltyOfThreeIsNotLarge() = assertNull(score(listOf(10, 10), seat = 0, points = -3))
 
     @Test
-    fun aPenaltyOfFiveOrMoreIsLarge() {
+    fun aPenaltyOfFourOrMoreIsLarge() {
+        assertEquals(LARGE_PENALTY, score(listOf(10, 3), seat = 0, points = -4))
         assertEquals(LARGE_PENALTY, score(listOf(10, 3), seat = 0, points = -5))
         assertEquals(LARGE_PENALTY, score(listOf(10, 3), seat = 0, points = -10))
     }
