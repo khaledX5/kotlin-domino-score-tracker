@@ -30,6 +30,13 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE id = :gameId")
     suspend fun findGame(gameId: Long): GameWithDetails?
 
+    @Transaction
+    @Query("SELECT * FROM games WHERE id = :gameId")
+    fun observeGame(gameId: Long): Flow<GameWithDetails?>
+
+    @Query("SELECT * FROM game_events WHERE game_id = :gameId AND type = 'TARGET_CHANGED' ORDER BY id")
+    fun observeTargetChanges(gameId: Long): Flow<List<GameEventEntity>>
+
     @Query(
         "SELECT score_operations.*, rounds.number AS round_number FROM score_operations " +
             "INNER JOIN rounds ON rounds.id = score_operations.round_id " +

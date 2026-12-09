@@ -12,6 +12,7 @@ import io.github.khaledx5.dominoscore.domain.model.Profile
 import io.github.khaledx5.dominoscore.domain.model.RoundId
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperation
 import io.github.khaledx5.dominoscore.domain.model.TargetScore
+import io.github.khaledx5.dominoscore.domain.race.TargetChange
 import io.github.khaledx5.dominoscore.domain.rules.RankedPlayer
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +41,12 @@ interface GameRepository {
     fun observeActiveGame(): Flow<Game?>
 
     suspend fun findActiveGame(): Game?
+
+    /** Any game, active or finished, emitted again after every change to it; null when it does not exist. */
+    fun observeGame(gameId: GameId): Flow<Game?>
+
+    /** Every change of the target of [gameId], oldest first, emitted again after each new one. */
+    fun observeTargetChanges(gameId: GameId): Flow<List<TargetChange>>
 
     /** Every score move of [gameId] with its round number, newest first, emitted again after each new one. */
     fun observeMoves(gameId: GameId): Flow<List<ScoreMove>>

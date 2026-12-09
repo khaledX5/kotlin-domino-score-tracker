@@ -17,6 +17,7 @@ import io.github.khaledx5.dominoscore.domain.model.RoundId
 import io.github.khaledx5.dominoscore.domain.model.RoundStatus
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperation
 import io.github.khaledx5.dominoscore.domain.model.TargetScore
+import io.github.khaledx5.dominoscore.domain.race.TargetChange
 import io.github.khaledx5.dominoscore.domain.repository.GameRepository
 import io.github.khaledx5.dominoscore.domain.repository.NewGame
 import io.github.khaledx5.dominoscore.domain.rules.RankedPlayer
@@ -41,6 +42,7 @@ class FakeGameRepository : GameRepository {
     private val moves = MutableStateFlow<List<Pair<GameId, ScoreMove>>>(emptyList())
     val finalStandings = mutableMapOf<GameId, List<RankedPlayer>>()
     private val frozen = MutableStateFlow<Map<GameId, List<RankedPlayer>>>(emptyMap())
+    private val targetChanges = MutableStateFlow<Map<GameId, List<TargetChange>>>(emptyMap())
 
     /** Profiles by name key, newest last; a profile seen again moves to the end. */
     private val profiles = MutableStateFlow<List<Pair<String, Profile>>>(emptyList())
@@ -78,6 +80,12 @@ class FakeGameRepository : GameRepository {
         profiles.map { list -> list.map { it.second }.reversed() }.distinctUntilChanged()
 
     override suspend fun findGame(gameId: GameId): Game? = games.value.firstOrNull { it.id == gameId }
+
+    override fun observeGame(gameId: GameId): Flow<Game?> =
+        games.map { list -> list.firstOrNull { it.id == gameId } }.distinctUntilChanged()
+
+    override fun observeTargetChanges(gameId: GameId): Flow<List<TargetChange>> =
+        targetChanges.map { it[gameId].orEmpty() }.distinctUntilChanged()
 
     override fun observeMoves(gameId: GameId): Flow<List<ScoreMove>> = moves
         .map { all -> all.filter { it.first == gameId }.map { it.second }.reversed() }
@@ -134,7 +142,11 @@ class FakeGameRepository : GameRepository {
     }
 
     override suspend fun changeTarget(gameId: GameId, newTarget: TargetScore, changedAt: Instant) =
-        write(gameId) { it.copy(target = newTarget) }
+        write(gameId) { game ->
+            val change = TargetChange(changedAt, game.target.value, newTarget.value)
+            targetChanges.update { it + (gameId to it[gameId].orEmpty() + change) }
+            game.copy(target = newTarget)
+        }
 
     override suspend fun completeRound(gameId: GameId, roundId: RoundId, completedAt: Instant) = write(gameId) { game ->
         val round = finish(game, roundId, completedAt)

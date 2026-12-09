@@ -24,6 +24,7 @@ import io.github.khaledx5.dominoscore.domain.model.RoundId
 import io.github.khaledx5.dominoscore.domain.model.RoundStatus
 import io.github.khaledx5.dominoscore.domain.model.ScoreOperation
 import io.github.khaledx5.dominoscore.domain.model.TargetScore
+import io.github.khaledx5.dominoscore.domain.race.TargetChange
 import io.github.khaledx5.dominoscore.domain.repository.GameRepository
 import io.github.khaledx5.dominoscore.domain.repository.NewGame
 import io.github.khaledx5.dominoscore.domain.rules.RankedPlayer
@@ -51,6 +52,17 @@ class RoomGameRepository(private val database: DominoDatabase) : GameRepository 
         dao.observeProfiles().map { profiles -> profiles.map { it.toDomain() } }
 
     override suspend fun findGame(gameId: GameId): Game? = dao.findGame(gameId.value)?.toDomain()
+
+    override fun observeGame(gameId: GameId): Flow<Game?> = dao.observeGame(gameId.value).map { it?.toDomain() }
+
+    override fun observeTargetChanges(gameId: GameId): Flow<List<TargetChange>> =
+        dao.observeTargetChanges(gameId.value).map { events ->
+            events.mapNotNull { event ->
+                val from = event.oldValue?.toIntOrNull() ?: return@mapNotNull null
+                val to = event.newValue?.toIntOrNull() ?: return@mapNotNull null
+                TargetChange(event.createdAt, from, to)
+            }
+        }
 
     override fun observeMoves(gameId: GameId): Flow<List<ScoreMove>> = dao.observeMoves(gameId.value).map { rows ->
         rows.map { row ->

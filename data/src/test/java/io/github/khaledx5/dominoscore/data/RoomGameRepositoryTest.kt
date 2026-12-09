@@ -439,6 +439,32 @@ class RoomGameRepositoryTest {
         }
     }
 
+    @Test
+    fun observeGameFollowsTheGameAfterItIsFinishedToo() = runTest {
+        val game = start("Omar", "Mona")
+
+        repository.observeGame(game.id).test {
+            assertEquals(GameStatus.ACTIVE, awaitItem()?.status)
+            repository.recordScore(game.id, add(game, seat = 0, amount = 40))
+            assertEquals(40, awaitItem()?.players?.first()?.score)
+        }
+        repository.observeGame(GameId(999)).test { assertNull(awaitItem()) }
+    }
+
+    @Test
+    fun targetChangesComeOldestFirstWithOldAndNewValues() = runTest {
+        val game = start("Omar", "Mona", target = 51)
+        repository.changeTarget(game.id, TargetScore.of(71).getOrNull()!!, t1)
+        repository.changeTarget(game.id, TargetScore.of(101).getOrNull()!!, t1.plusSeconds(60))
+        repository.completeRound(game.id, game.round(), t1.plusSeconds(120))
+
+        repository.observeTargetChanges(game.id).test {
+            val changes = awaitItem()
+            assertEquals(listOf(51 to 71, 71 to 101), changes.map { it.from to it.to })
+            assertEquals(listOf(t1, t1.plusSeconds(60)), changes.map { it.changedAt })
+        }
+    }
+
     private fun operation(
         round: RoundId,
         player: PlayerId,
