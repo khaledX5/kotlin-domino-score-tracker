@@ -368,4 +368,22 @@
         <item quantity="many">%1$d حركة</item>
         <item quantity="other">%1$d حركة</item>
     </plurals>
+    <string name="race_replay">شغّل السباق</string>
+    <string name="race_replay_title">إعادة السباق</string>
+    <plurals name="race_replay_ready">
+        <item quantity="zero">%1$d حركة نتفرج عليها. دوس تشغيل!</item>
+        <item quantity="one">حركة واحدة نتفرج عليها. دوس تشغيل!</item>
+        <item quantity="two">حركتين نتفرج عليهم. دوس تشغيل!</item>
+        <item quantity="few">%1$d حركات نتفرج عليها. دوس تشغيل!</item>
+        <item quantity="many">%1$d حركة نتفرج عليها. دوس تشغيل!</item>
+        <item quantity="other">%1$d حركة نتفرج عليها. دوس تشغيل!</item>
+    </plurals>
+    <string name="race_replay_progress">الحركة %1$d من %2$d</string>
+    <string name="race_play">شغّل</string>
+    <string name="race_pause">وقّف</string>
+    <string name="race_restart">من الأول</string>
+    <string name="race_speed">السرعة</string>
+    <string name="race_standings">الترتيب</string>
+    <string name="race_banner_lead">%1$s خد الصدارة 👑</string>
+    <string name="race_banner_win">%1$s عدّى النقاط المستهدفة وكسب 🏆</string>
 </resources>

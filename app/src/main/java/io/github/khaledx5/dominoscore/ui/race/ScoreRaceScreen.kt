@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,6 +38,7 @@ import io.github.khaledx5.dominoscore.ui.theme.rememberReducedMotion
 @Composable
 fun ScoreRaceScreen(
     onBack: () -> Unit,
+    onReplay: (round: Int?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ScoreRaceViewModel = hiltViewModel(),
 ) {
@@ -50,6 +54,7 @@ fun ScoreRaceScreen(
                 state = current,
                 onShowRound = viewModel::showRound,
                 onSelect = viewModel::select,
+                onReplay = { onReplay(current.round) },
                 contentPadding = padding,
             )
         }
@@ -62,6 +67,7 @@ fun ScoreRaceContent(
     onShowRound: (Int?) -> Unit,
     onSelect: (RaceSelection) -> Unit,
     modifier: Modifier = Modifier,
+    onReplay: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     if (!state.hasMoves) {
@@ -87,6 +93,12 @@ fun ScoreRaceContent(
     ) {
         if (state.race.rounds.size > 1) {
             item(key = "rounds") { RoundFilter(state.race.rounds, state.round, onShowRound) }
+        }
+        item(key = "replay") {
+            FilledTonalButton(onClick = onReplay, modifier = Modifier.fillMaxWidth()) {
+                Icon(painterResource(R.drawable.ic_play), contentDescription = null)
+                Text(stringResource(R.string.race_replay), modifier = Modifier.padding(start = Spacing.s))
+            }
         }
         item(key = "chart") {
             RaceCard {

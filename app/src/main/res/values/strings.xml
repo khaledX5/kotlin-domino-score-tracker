@@ -335,4 +335,20 @@
         <item quantity="one">%1$d move</item>
         <item quantity="other">%1$d moves</item>
     </plurals>
+    <string name="race_replay">Replay the race</string>
+    <string name="race_replay_title">Race replay</string>
+    <plurals name="race_replay_ready">
+        <item quantity="one">%1$d move to watch. Press play!</item>
+        <item quantity="other">%1$d moves to watch. Press play!</item>
+    </plurals>
+    <string name="race_replay_progress">Move %1$d of %2$d</string>
+    <string name="race_play">Play</string>
+    <string name="race_pause">Pause</string>
+    <string name="race_restart">From the start</string>
+    <string name="race_speed">Speed</string>
+    <string name="race_speed_normal" translatable="false">1×</string>
+    <string name="race_speed_fast" translatable="false">2×</string>
+    <string name="race_standings">Standings</string>
+    <string name="race_banner_lead">%1$s takes the lead 👑</string>
+    <string name="race_banner_win">%1$s crossed the target and won 🏆</string>
 </resources>

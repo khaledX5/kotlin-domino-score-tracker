@@ -27,8 +27,8 @@ class ScoreRaceViewModelTest {
     private val recordScore = RecordScoreUseCase(games, testClock)
     private val endRound = EndRoundUseCase(games, testClock)
 
-    private fun viewModel(gameId: Long) = ScoreRaceViewModel(
-        SavedStateHandle(mapOf(ScoreRaceViewModel.GAME_ID_ARG to gameId)),
+    private fun viewModel(gameId: Long, round: Int? = null) = ScoreRaceViewModel(
+        SavedStateHandle(mapOf(ScoreRaceViewModel.GAME_ID_ARG to gameId, ScoreRaceViewModel.ROUND_ARG to round)),
         ObserveScoreRaceUseCase(games),
     )
 
@@ -109,6 +109,17 @@ class ScoreRaceViewModelTest {
             viewModel.showRound(1)
 
             assertEquals(RaceSelection(omar, 1), (expectMostRecentItem() as ScoreRaceUiState.Ready).selection)
+        }
+    }
+
+    @Test
+    fun theReplayOpensOnTheRoundItWasAskedFor() = runTest {
+        val gameId = startTwoRounds()
+
+        viewModel(gameId, round = 2).uiState.test {
+            val ready = expectMostRecentItem() as ScoreRaceUiState.Ready
+            assertEquals(2, ready.round)
+            assertEquals(2..3, ready.steps)
         }
     }
 }

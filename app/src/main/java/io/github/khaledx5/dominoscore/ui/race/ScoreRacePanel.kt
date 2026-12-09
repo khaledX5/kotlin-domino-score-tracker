@@ -91,11 +91,7 @@ private fun TouchableChart(
     val haptics = LocalHapticFeedback.current
     val currentSelection by rememberUpdatedState(selection)
     val currentOnChange by rememberUpdatedState(onSelectionChange)
-    val description = stringResource(
-        R.string.race_chart_description,
-        race.players.sortedByDescending { race.scoreOf(it.id, upTo) }
-            .joinToString { "${it.name.value} ${race.scoreOf(it.id, upTo)}" },
-    )
+    val description = stringResource(R.string.race_chart_description, standingsText(race, upTo))
     ScoreRaceChart(
         race = race,
         steps = steps,

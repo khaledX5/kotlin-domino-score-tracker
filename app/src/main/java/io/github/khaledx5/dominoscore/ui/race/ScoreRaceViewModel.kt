@@ -46,7 +46,7 @@ class ScoreRaceViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val gameId = GameId(checkNotNull(savedStateHandle.get<Long>(GAME_ID_ARG)) { "The route has a game id" })
-    private val round = MutableStateFlow<Int?>(null)
+    private val round = MutableStateFlow(savedStateHandle.get<Int>(ROUND_ARG))
     private val selection = MutableStateFlow(RaceSelection())
 
     val uiState: StateFlow<ScoreRaceUiState> =
@@ -72,6 +72,9 @@ class ScoreRaceViewModel @Inject constructor(
 
     companion object {
         const val GAME_ID_ARG = "gameId"
+
+        /** The round the replay opens on; none means the whole game. */
+        const val ROUND_ARG = "round"
         private const val STOP_TIMEOUT_MS = 5_000L
     }
 }

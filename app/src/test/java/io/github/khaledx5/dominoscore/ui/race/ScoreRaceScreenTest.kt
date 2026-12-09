@@ -1,8 +1,11 @@
 package io.github.khaledx5.dominoscore.ui.race
 
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import io.github.khaledx5.dominoscore.testing.designRace
 import io.github.khaledx5.dominoscore.testing.racePlayer
 import io.github.khaledx5.dominoscore.testing.scoreRace
@@ -45,6 +48,7 @@ class ScoreRaceScreenTest {
         composeRule.onNodeWithText("All").performClick()
 
         assertEquals(listOf(3, null), picked)
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Lead changes"))
         composeRule.onNodeWithText("Lead changes").assertExists()
         composeRule.onNodeWithText("+22").assertExists()
         composeRule.onNodeWithText("Longest lead").assertExists()
@@ -55,8 +59,28 @@ class ScoreRaceScreenTest {
     @Test
     fun aRoundShowsItsTopScorer() {
         show(ScoreRaceUiState.Ready(designRace(), round = 3, selection = RaceSelection()))
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Top scorer of the round"))
 
         composeRule.onNodeWithText("Top scorer of the round").assertExists()
         composeRule.onNodeWithText("+32").assertExists()
+    }
+
+    @Test
+    fun theReplayButtonOpensTheReplay() {
+        var replays = 0
+        composeRule.setContent {
+            DominoTheme {
+                ScoreRaceContent(
+                    state = ScoreRaceUiState.Ready(designRace(), round = null, selection = RaceSelection()),
+                    onShowRound = {},
+                    onSelect = {},
+                    onReplay = { replays++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Replay the race").performClick()
+
+        assertEquals(1, replays)
     }
 }

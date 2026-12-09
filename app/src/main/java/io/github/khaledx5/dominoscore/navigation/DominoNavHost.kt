@@ -14,6 +14,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import io.github.khaledx5.dominoscore.ui.credits.CreditsScreen
 import io.github.khaledx5.dominoscore.ui.game.GameScreen
 import io.github.khaledx5.dominoscore.ui.game.MovesScreen
@@ -21,6 +22,7 @@ import io.github.khaledx5.dominoscore.ui.history.GameDetailScreen
 import io.github.khaledx5.dominoscore.ui.history.HistoryScreen
 import io.github.khaledx5.dominoscore.ui.history.PlayerCardScreen
 import io.github.khaledx5.dominoscore.ui.home.HomeScreen
+import io.github.khaledx5.dominoscore.ui.race.RaceReplayScreen
 import io.github.khaledx5.dominoscore.ui.race.ScoreRaceScreen
 import io.github.khaledx5.dominoscore.ui.results.RoundResultsScreen
 import io.github.khaledx5.dominoscore.ui.setup.SetupScreen
@@ -59,6 +61,10 @@ data class PlayerCardDestination(val profileId: Long, val playerCount: Int)
 /** The score race of one game: live during play, and kept for every finished game. */
 @Serializable
 data class RaceDestination(val gameId: Long)
+
+/** The race played again move by move, for the whole game or the [round] picked on the race screen. */
+@Serializable
+data class RaceReplayDestination(val gameId: Long, val round: Int? = null)
 
 /** The celebration and final rankings of a finished game. */
 @Serializable
@@ -128,8 +134,15 @@ fun DominoNavHost(
                 },
             )
         }
-        composable<RaceDestination> {
-            ScoreRaceScreen(onBack = { navController.popBackStack() })
+        composable<RaceDestination> { entry ->
+            val gameId = entry.toRoute<RaceDestination>().gameId
+            ScoreRaceScreen(
+                onBack = { navController.popBackStack() },
+                onReplay = { round -> navController.navigate(RaceReplayDestination(gameId, round)) },
+            )
+        }
+        composable<RaceReplayDestination> {
+            RaceReplayScreen(onBack = { navController.popBackStack() })
         }
         composable<SummaryDestination>(enterTransition = { fadeIn(tween(Motion.SHEET_MS)) }) {
             SummaryScreen(
