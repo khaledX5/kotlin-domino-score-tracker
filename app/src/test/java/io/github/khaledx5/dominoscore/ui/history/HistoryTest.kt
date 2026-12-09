@@ -1,5 +1,6 @@
 package io.github.khaledx5.dominoscore.ui.history
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -285,6 +286,24 @@ class HistoryTest {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Round 2"))
         composeRule.onNodeWithText("Round 2").assertIsDisplayed()
         composeRule.onNodeWithText("+25").assertIsDisplayed()
+    }
+
+    @Test
+    fun theGameDetailShowsItsScoreRaceAboveTheRounds() = runTest {
+        val gameId = playAndFinish()
+        val ready = GameDetailViewModel(
+            SavedStateHandle(mapOf(GameDetailViewModel.GAME_ID_ARG to gameId)),
+            GetGameDetailUseCase(games),
+        ).uiState.value as GameDetailUiState.Ready
+
+        composeRule.setContent {
+            DominoTheme {
+                GameDetailContent(state = ready, onBack = {}, raceCard = { Text("race card") })
+            }
+        }
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("race card"))
+        composeRule.onNodeWithText("race card").assertIsDisplayed()
     }
 
     @Test

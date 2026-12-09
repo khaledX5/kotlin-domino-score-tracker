@@ -112,7 +112,12 @@ fun DominoNavHost(
             PlayerCardScreen(onBack = { navController.popBackStack() })
         }
         composable<GameDetailDestination> {
-            GameDetailScreen(onBack = { navController.popBackStack() })
+            val gameId = it.toRoute<GameDetailDestination>().gameId
+            GameDetailScreen(
+                onBack = { navController.popBackStack() },
+                onOpenRace = { navController.navigate(RaceDestination(gameId)) },
+                onReplayRace = { navController.navigate(RaceReplayDestination(gameId)) },
+            )
         }
         composable<SetupDestination> {
             SetupScreen(

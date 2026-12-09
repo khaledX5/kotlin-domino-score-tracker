@@ -53,6 +53,7 @@ import io.github.khaledx5.dominoscore.domain.model.Game
 import io.github.khaledx5.dominoscore.share.MonthCard
 import io.github.khaledx5.dominoscore.share.shareImageIntent
 import io.github.khaledx5.dominoscore.ui.components.StandingRow
+import io.github.khaledx5.dominoscore.ui.race.GameRaceCard
 import io.github.khaledx5.dominoscore.ui.theme.DominoThemeExtras
 import io.github.khaledx5.dominoscore.ui.theme.Motion
 import io.github.khaledx5.dominoscore.ui.theme.Spacing
@@ -324,6 +325,8 @@ private fun GameHeadline(game: PastGameUi) {
 fun GameDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRace: () -> Unit = {},
+    onReplayRace: () -> Unit = {},
     viewModel: GameDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -331,12 +334,25 @@ fun GameDetailScreen(
     LaunchedEffect(state) {
         if (state == GameDetailUiState.Missing) currentOnBack()
     }
-    GameDetailContent(state = state, onBack = onBack, modifier = modifier)
+    GameDetailContent(
+        state = state,
+        onBack = onBack,
+        modifier = modifier,
+        raceCard = { GameRaceCard(onOpen = onOpenRace, onReplay = onReplayRace) },
+    )
 }
 
-/** One past game: the final standings, then every round with each player's points and running total. */
+/**
+ * One past game: the final standings, its score race, then every round with each player's points
+ * and running total.
+ */
 @Composable
-fun GameDetailContent(state: GameDetailUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun GameDetailContent(
+    state: GameDetailUiState,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    raceCard: @Composable () -> Unit = {},
+) {
     ScreenScaffold(title = stringResource(R.string.detail_title), onBack = onBack, modifier = modifier) { padding ->
         when (state) {
             GameDetailUiState.Loading, GameDetailUiState.Missing -> Loading(padding)
@@ -352,6 +368,7 @@ fun GameDetailContent(state: GameDetailUiState, onBack: () -> Unit, modifier: Mo
                         state.game.standings.forEach { StandingRow(it) }
                     }
                 }
+                item(key = "race") { raceCard() }
                 items(state.rounds, key = { it.number }) { round -> RoundCard(round) }
             }
         }
