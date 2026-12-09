@@ -238,6 +238,12 @@
     <string name="settings_game_sounds">Game sounds</string>
     <string name="settings_event_sounds">Event sounds</string>
     <string name="settings_event_sounds_hint">A short sound once when something big happens at the table</string>
+    <string name="settings_widget">Home screen widget</string>
+    <string name="settings_widget_hint">The game score, right on your home screen</string>
+    <string name="settings_widget_add">Add to home screen</string>
+    <string name="settings_widget_placed">On your home screen ✓</string>
+    <string name="settings_widget_remove_hint">To remove it, touch and hold it on the home screen, then choose Remove</string>
+    <string name="settings_widget_by_hand">Touch and hold an empty spot on your home screen, tap Widgets, then pick \"%1$s\"</string>
     <!-- Shown in their own language and script, whatever the app language is. -->
     <string name="language_name_english" translatable="false">English</string>
     <string name="language_name_arabic" translatable="false">العربية</string>

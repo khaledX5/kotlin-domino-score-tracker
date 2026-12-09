@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.ui.components.ChoiceTile
@@ -40,10 +41,17 @@ fun SettingsSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    widgetViewModel: WidgetSettingsViewModel = hiltViewModel(),
 ) {
     val language by viewModel.language.collectAsStateWithLifecycle()
     val music by viewModel.music.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
+    val widget by widgetViewModel.status.collectAsStateWithLifecycle()
+    // Coming back from the launcher's "Add" dialog resumes the app: check the home screen again.
+    LifecycleResumeEffect(widgetViewModel) {
+        widgetViewModel.refresh()
+        onPauseOrDispose {}
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier
@@ -71,6 +79,7 @@ fun SettingsSheet(
                 settings = music,
                 onEventSoundsChange = viewModel::setEventSoundsEnabled,
             )
+            WidgetOptions(status = widget, onAdd = widgetViewModel::addToHomeScreen)
         }
     }
 }

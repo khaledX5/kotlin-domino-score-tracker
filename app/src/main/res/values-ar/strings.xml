@@ -263,6 +263,12 @@
     <string name="settings_game_sounds">أصوات اللعب</string>
     <string name="settings_event_sounds">أصوات الأحداث</string>
     <string name="settings_event_sounds_hint">صوت قصير مرة واحدة لما حاجة كبيرة تحصل على الترابيزة</string>
+    <string name="settings_widget">ويدجت الشاشة الرئيسية</string>
+    <string name="settings_widget_hint">نتيجة الماتش قدامك على الشاشة الرئيسية</string>
+    <string name="settings_widget_add">ضيفها للشاشة الرئيسية</string>
+    <string name="settings_widget_placed">موجودة على الشاشة الرئيسية ✓</string>
+    <string name="settings_widget_remove_hint">عشان تشيلها: اضغط عليها ضغطة طويلة واختار \"إزالة\"</string>
+    <string name="settings_widget_by_hand">اضغط ضغطة طويلة على مكان فاضي في الشاشة الرئيسية، اختار \"الأدوات\" (Widgets)، وبعدين \"%1$s\"</string>
 
     <string name="setup_title">دور جديد</string>
     <string name="setup_target_title">النقاط المستهدفة</string>
