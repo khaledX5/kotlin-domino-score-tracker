@@ -329,4 +329,25 @@
     <string name="widget_last_move">آخر حركة: %1$s %2$s</string>
     <string name="widget_no_game">لسه مفيش ماتشات</string>
     <string name="widget_last_result">آخر نتيجة</string>
+    <string name="race_hint">اضغط على خط أو اسم عشان تتابع لاعب، وبعدين اسحب صباعك على الرسمة.</string>
+    <string name="race_move_header">الحركة %1$d · جولة %2$d · %3$s</string>
+    <string name="race_score_change">من %1$d ← %2$d</string>
+    <string name="race_rank_up">طلع من المركز %1$d للمركز %2$d</string>
+    <string name="race_rank_down">نزل من المركز %1$d للمركز %2$d</string>
+    <string name="race_rank_same">فضل في المركز %1$d</string>
+    <string name="race_took_lead">خد الصدارة من %1$s 👑</string>
+    <plurals name="race_to_target">
+        <item quantity="zero">فاضله %1$d ويوصل %2$d</item>
+        <item quantity="one">فاضله %1$d ويوصل %2$d</item>
+        <item quantity="two">فاضله %1$d ويوصل %2$d</item>
+        <item quantity="few">فاضله %1$d ويوصل %2$d</item>
+        <item quantity="many">فاضله %1$d ويوصل %2$d</item>
+        <item quantity="other">فاضله %1$d ويوصل %2$d</item>
+    </plurals>
+    <string name="race_reached_target">عدّى النقاط المستهدفة</string>
+    <string name="race_previous_move">الحركة اللي قبلها</string>
+    <string name="race_next_move">الحركة اللي بعدها</string>
+    <string name="race_follow">تابع %1$s</string>
+    <string name="race_stop_following">بطّل تتابع %1$s</string>
+    <string name="race_chart_description">سباق النقاط: %1$s</string>
 </resources>

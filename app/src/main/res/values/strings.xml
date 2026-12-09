@@ -304,4 +304,21 @@
     <string name="widget_no_game">No games yet</string>
     <string name="widget_last_result">Last result</string>
     <string name="widget_winner" translatable="false">🏆 %1$s</string>
+    <string name="race_hint">Tap a line or a name to follow a player, then slide a finger across the chart.</string>
+    <string name="race_move_header">Move %1$d · Round %2$d · %3$s</string>
+    <string name="race_score_change">From %1$d → %2$d</string>
+    <string name="race_rank_up">Up from #%1$d to #%2$d</string>
+    <string name="race_rank_down">Down from #%1$d to #%2$d</string>
+    <string name="race_rank_same">Still #%1$d</string>
+    <string name="race_took_lead">Took the lead from %1$s 👑</string>
+    <plurals name="race_to_target">
+        <item quantity="one">%1$d more point to reach %2$d</item>
+        <item quantity="other">%1$d more points to reach %2$d</item>
+    </plurals>
+    <string name="race_reached_target">Reached the target</string>
+    <string name="race_previous_move">Previous move</string>
+    <string name="race_next_move">Next move</string>
+    <string name="race_follow">Follow %1$s</string>
+    <string name="race_stop_following">Stop following %1$s</string>
+    <string name="race_chart_description">Score race: %1$s</string>
 </resources>

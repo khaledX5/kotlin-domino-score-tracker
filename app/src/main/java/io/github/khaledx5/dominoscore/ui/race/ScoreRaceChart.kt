@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.khaledx5.dominoscore.R
 import io.github.khaledx5.dominoscore.domain.model.PlayerId
@@ -88,7 +89,8 @@ fun ScoreRaceChart(
     }
 }
 
-private fun DrawScope.chartInsets(compact: Boolean) = ChartInsets(
+/** The room kept for labels; shared with the finger tracking so both use the same plot. */
+internal fun Density.chartInsets(compact: Boolean) = ChartInsets(
     left = (if (compact) 6.dp else 28.dp).toPx(),
     top = 16.dp.toPx(),
     right = 34.dp.toPx(),
