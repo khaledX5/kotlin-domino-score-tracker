@@ -212,12 +212,13 @@ private class ChartPainter(
             )
         }
         if (selected != null && !compact) drawMoveLabels(selected, end)
-        race.players.forEach { player ->
+        val labelYs = spreadLabels(race.players.map { geometry.y(race.scoreOf(it.id, end)) }, END_LABEL_GAP.toPx())
+        race.players.forEachIndexed { index, player ->
             val score = race.scoreOf(player.id, end)
             val center = Offset(geometry.x(end), geometry.y(score))
             val alpha = alphaOf(player.id, selected)
             drawCircle(colorOf(player.id), 4.dp.toPx(), center, alpha = alpha)
-            label("$score", center + Offset(7.dp.toPx(), 0f), colorOf(player.id), alpha)
+            label("$score", Offset(center.x + 7.dp.toPx(), labelYs[index]), colorOf(player.id), alpha)
         }
     }
 
@@ -230,7 +231,7 @@ private class ChartPainter(
             if (center.x - lastLabelX < MIN_LABEL_GAP.toPx()) return@forEach
             lastLabelX = center.x
             val text = if (move.points > 0) "+${move.points}" else "${move.points}"
-            val offsetY = if (move.points > 0) -10.dp.toPx() else 10.dp.toPx()
+            val offsetY = if (move.points > 0) -MOVE_LABEL_OFFSET.toPx() else MOVE_LABEL_OFFSET.toPx()
             label(
                 text,
                 center + Offset(0f, offsetY),
@@ -267,7 +268,25 @@ private class ChartPainter(
         const val CURSOR_ALPHA = 0.8f
         const val TROPHY = "🏆"
         val MIN_LABEL_GAP = 22.dp
+        val END_LABEL_GAP = 13.dp
+
+        // Clear of the 7 dp cursor ring, so the followed move keeps its +N readable.
+        val MOVE_LABEL_OFFSET = 16.dp
         val DASHED = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
         val DOTTED = PathEffect.dashPathEffect(floatArrayOf(4f, 7f))
     }
+}
+
+/**
+ * Moves the scores at the end of the lines apart so close scores (19 and 17) never print on top
+ * of each other. Keeps the input order; labels only move down from the one above them.
+ */
+internal fun spreadLabels(ys: List<Float>, gap: Float): List<Float> {
+    val placed = FloatArray(ys.size)
+    var previous = Float.NEGATIVE_INFINITY
+    ys.indices.sortedBy { ys[it] }.forEach { index ->
+        placed[index] = maxOf(ys[index], previous + gap)
+        previous = placed[index]
+    }
+    return placed.toList()
 }

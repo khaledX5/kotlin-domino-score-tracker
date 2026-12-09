@@ -70,3 +70,17 @@ class RaceChartGeometryTest {
         assertNull(chart.playerAt(chart.x(step), chart.y(10), tolerance = 12f))
     }
 }
+
+class SpreadLabelsTest {
+
+    @Test
+    fun closeLabelsMoveApartAndFarOnesStay() {
+        assertEquals(listOf(100f, 113f, 40f), spreadLabels(listOf(100f, 104f, 40f), gap = 13f))
+        assertEquals(listOf(10f, 50f), spreadLabels(listOf(10f, 50f), gap = 13f))
+    }
+
+    @Test
+    fun equalScoresStackInsteadOfHiding() {
+        assertEquals(listOf(80f, 93f, 106f), spreadLabels(listOf(80f, 80f, 80f), gap = 13f))
+    }
+}
