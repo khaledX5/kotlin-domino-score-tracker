@@ -83,4 +83,17 @@ class SpreadLabelsTest {
     fun equalScoresStackInsteadOfHiding() {
         assertEquals(listOf(80f, 93f, 106f), spreadLabels(listOf(80f, 80f, 80f), gap = 13f))
     }
+
+    @Test
+    fun aScoreOnTheTargetPrintsUnderTheTargetNumber() {
+        val (scores, target) = spreadEndLabels(listOf(50f, 200f), targetY = 50f, gap = 13f)
+
+        assertEquals(50f, target)
+        assertEquals(listOf(63f, 200f), scores)
+    }
+
+    @Test
+    fun withoutATargetOnlyTheScoresAreSpread() {
+        assertEquals(listOf(80f, 93f) to null, spreadEndLabels(listOf(80f, 80f), targetY = null, gap = 13f))
+    }
 }

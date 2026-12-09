@@ -156,8 +156,6 @@ private class ChartPainter(
         }
         if (steps.first == steps.last) path.lineTo(geometry.right, geometry.y(race.targetAt(steps.first)))
         drawPath(path, palette.gold, style = Stroke(1.5.dp.toPx(), pathEffect = DASHED))
-        val last = race.targetAt(steps.last)
-        label(last.toString(), Offset(geometry.right + 4.dp.toPx(), geometry.y(last)), palette.gold)
     }
 
     private fun drawStepNumbers() = with(scope) {
@@ -212,7 +210,17 @@ private class ChartPainter(
             )
         }
         if (selected != null && !compact) drawMoveLabels(selected, end)
-        val labelYs = spreadLabels(race.players.map { geometry.y(race.scoreOf(it.id, end)) }, END_LABEL_GAP.toPx())
+        val target = race.targetAt(steps.last).takeIf { geometry.showsTarget }
+        val targetY = target?.let(geometry::y)
+        // The target number and the scores share the right edge once the lines reach it.
+        val (labelYs, targetLabelY) = spreadEndLabels(
+            playerYs = race.players.map { geometry.y(race.scoreOf(it.id, end)) },
+            targetY = targetY.takeIf { end == steps.last },
+            gap = END_LABEL_GAP.toPx(),
+        )
+        if (target != null && targetY != null) {
+            label("$target", Offset(geometry.right + 4.dp.toPx(), targetLabelY ?: targetY), palette.gold)
+        }
         race.players.forEachIndexed { index, player ->
             val score = race.scoreOf(player.id, end)
             val center = Offset(geometry.x(end), geometry.y(score))
@@ -275,6 +283,16 @@ private class ChartPainter(
         val DASHED = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
         val DOTTED = PathEffect.dashPathEffect(floatArrayOf(4f, 7f))
     }
+}
+
+/**
+ * The end labels with the target number among them: on a tie the target stays on top and the
+ * score moves under it. Without a target the scores alone are spread.
+ */
+internal fun spreadEndLabels(playerYs: List<Float>, targetY: Float?, gap: Float): Pair<List<Float>, Float?> {
+    if (targetY == null) return spreadLabels(playerYs, gap) to null
+    val placed = spreadLabels(listOf(targetY) + playerYs, gap)
+    return placed.drop(1) to placed.first()
 }
 
 /**
