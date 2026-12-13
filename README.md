@@ -5,10 +5,13 @@
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285f4)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Get%20it-01875f?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.khaledx5.dominoscore)
 
 **An offline Android app that keeps the score of a real domino table. Two to four players, every point saved the moment it is tapped, and a bit of Egyptian trash talk for whoever is last.**
 
 It does not play domino. The table plays; the app counts. It adds and subtracts points, ranks the players live, marks the leader as KING 👑 and the last one as KOOZ 🪣, asks the table to confirm the winner, and keeps the history and statistics of every finished game.
+
+**Available on [Google Play](https://play.google.com/store/apps/details?id=io.github.khaledx5.dominoscore).**
 
 <p>
   <img src="docs/screenshots/home.png" width="200" alt="Home screen">
@@ -61,7 +64,7 @@ No ads, no account, no internet permission. Nothing leaves the phone unless you 
 
 ## Quick start
 
-You need Android Studio (or a JDK 21 and the Android SDK) and a phone or emulator running Android 8.0 or newer.
+To just use the app, install it from [Google Play](https://play.google.com/store/apps/details?id=io.github.khaledx5.dominoscore). To build it from source, you need Android Studio (or a JDK 21 and the Android SDK) and a phone or emulator running Android 8.0 or newer.
 
 ```bash
 git clone https://github.com/khaledX5/kotlin-domino-score-tracker.git
